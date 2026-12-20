@@ -1,0 +1,3503 @@
+<!doctype html>
+<html lang="zh-Hant" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="辦公室裡，選 1 到 6 人同時放屁，看看氣味會飄多遠。還能調整風向，或換到電梯裡試試看。">
+<link rel="alternate" hreflang="en" href="./en/">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="放屁模擬器｜六人辦公室與電梯">
+<meta property="og:description" content="換個人放屁，看看誰先遭殃。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%23188180' width='40' height='40' rx='10'/%3E%3Cpath d='M9 14h10a4 4 0 1 0-4-4M7 20h22a4 4 0 1 0-4-4M9 26h12a4 4 0 1 1-4 4' fill='none' stroke='white' stroke-width='2.7' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>放屁模擬器・辦公室與電梯</title>
+<style>:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(0 0 0 / 60%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  /* Keep explicit Plot ranges and sibling HTML keys on the page palette. */
+  --viz-page-series-1: var(--viz-series-1);
+  --viz-page-series-2: var(--viz-series-2);
+  --viz-page-series-3: var(--viz-series-3);
+  --viz-page-series-4: var(--viz-series-4);
+  --viz-page-series-5: var(--viz-series-5);
+  --viz-page-series-6: var(--viz-series-6);
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+    Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+    "Segoe UI Symbol";
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z'/%3E%3C/svg%3E");
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keep the floating Page header's clearance inside the scrolling document. */
+html[data-visualize-page-header] {
+  padding-block-start: var(--page-header-clearance);
+  scroll-padding-block-start: var(--page-header-clearance);
+}
+
+html[data-visualize-page-inline-inset] > body {
+  padding-inline: var(--page-content-inline-inset);
+}
+
+html > body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive > .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align="right"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align="center"]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget > :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-codex-dashboard-review-surface]:popover-open {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  cursor: var(--codex-dashboard-review-cursor, crosshair);
+}
+
+/* Also hide previews opened by focus, or still closing as review starts. */
+[data-codex-dashboard-commenting]
+  :is([role="tooltip"], [data-visualize-tooltip-root]) {
+  display: none !important;
+}
+
+@supports not (top: anchor(top)) {
+  [data-codex-dashboard-annotation-hover] {
+    outline: 2px dashed var(--blue) !important;
+    outline-offset: -2px;
+  }
+}
+
+[data-codex-dashboard-review-overlay]:popover-open,
+[data-codex-dashboard-note-marker] {
+  all: initial;
+}
+
+[data-dashboard-inspection="available"]:not(:focus-visible) {
+  outline: none;
+}
+
+[data-dashboard-inspection="current"],
+[data-codex-dashboard-review-overlay]:popover-open {
+  outline: 2px solid var(--blue);
+  outline-offset: min(
+    3px,
+    calc(var(--dashboard-gap, 16px) / 4),
+    calc(var(--visualize-paint-gutter, 5px) - 2px)
+  );
+}
+
+[data-codex-dashboard-review-overlay]:popover-open {
+  position: fixed;
+  position-anchor: auto;
+  left: anchor(left);
+  top: anchor(top);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  position-visibility: anchors-visible;
+  pointer-events: none;
+  /* Annotation targets range from individual table cells to whole blocks. */
+  border-radius: min(var(--radius-2xl), 20%);
+  outline-style: dashed;
+}
+
+[data-codex-dashboard-note-marker] {
+  position: absolute;
+  cursor: var(--codex-dashboard-review-cursor, crosshair);
+  left: 100%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 3px;
+  background: var(--color-background-info-solid, var(--blue));
+  box-shadow:
+    0 0 0 1px white,
+    0 4px 8px -2px rgb(0 0 0 / 16%);
+}
+
+[data-codex-dashboard-note-marker]:enabled {
+  pointer-events: auto;
+}
+
+[data-codex-dashboard-note-marker]:enabled:is(:hover, :focus-visible) {
+  scale: 1.08;
+  transform-origin: bottom left;
+}
+
+[data-dashboard-direct-editing]
+  > :is(experimental-dash-block, dash-block)::part(header) {
+  touch-action: auto;
+  user-select: auto;
+}
+
+/* Outside the dot, contrast against the canvas and mask passing gridlines. */
+.viz-point-label {
+  fill: currentColor;
+  stroke: var(--color-background-primary, var(--background));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Plot can use the dot's outline color as the hover fill, hiding the dot. */
+.viz-scatter-trend > g > [data-plot-highlight="guide"] + circle[data-plot-highlight="point"]:last-child,
+.viz-scatter-trend:not(:focus-visible) > g > circle[data-plot-highlight="point"]:only-child {
+  display: none;
+}
+
+.viz-scatter-trend:focus-visible > g > circle[data-plot-highlight="point"]:only-child {
+  fill: none;
+  stroke: currentColor;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  --tooltip-ink: var(--foreground);
+}
+
+/* Plot scopes --foreground to the chart. Use the host color for its tooltip. */
+.tooltip.viz-readout {
+  --tooltip-ink: var(--color-text-primary);
+}
+
+/* Outrank pinned Plot styles for appearance only. Plot owns placement and overflow. */
+.tooltip,
+body .tooltip.viz-readout {
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--tooltip-ink)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--tooltip-ink));
+  background: light-dark(var(--tooltip-ink), var(--popover));
+  box-shadow: none;
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+body .tooltip.viz-readout > strong:only-child {
+  font-weight: inherit;
+}
+
+/* Keep values legible on the inverted surface without dimming series swatches. */
+:root .tooltip.viz-readout > span:has(> b),
+:root .tooltip.viz-readout > span:has(> b) > b,
+:root .tooltip.viz-readout .viz-tooltip-detail {
+  color: inherit;
+}
+
+body .tooltip.viz-readout[data-reading="single"] > span > .viz-tooltip-label + b,
+body .tooltip.viz-readout :is(.viz-tooltip-label, .viz-tooltip-detail) {
+  opacity: 0.75;
+  font-weight: var(--font-weight-normal);
+}
+
+body .tooltip.viz-readout > span > i {
+  top: 0.5lh;
+  translate: 0 -50%;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls > .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls > .form-label > :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size="compact"; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled="true"]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(> .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel > [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel > [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host's design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker > summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-picker > summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls > button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker > summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls > button > svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls > button::before,
+.viz-carousel-picker > summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: "";
+  pointer-events: none;
+}
+
+.viz-carousel-controls > button:hover::before,
+.viz-carousel-picker > summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker > summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options > button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options > [aria-current="true"],
+.viz-carousel-options > button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type="file"],
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"],
+  [type="color"]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type="file"] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type="file"]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type="file"]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type="color"] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid="true"] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: "";
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: "";
+}
+
+.form-check-input[type="radio"] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type="radio"]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type="radio"]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type="radio"]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: "";
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed="true"], [aria-selected="true"], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host's proportional text-sm scale at every text preference. */
+  .tooltip,
+  body .tooltip.viz-readout,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip,
+  body .tooltip.viz-readout {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(> .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker > summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type="file"],
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
+    [type="time"],
+    [type="color"]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type="file"]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type="color"] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="time"],
+    [type="week"]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+svg:where([viewBox], :not([height$="%"])) {
+  height: auto;
+}
+
+#widget > svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html:where([data-visualize-live]) > body {
+  line-height: var(--font-line-height-base);
+}
+
+:where(html[data-visualize-live]) table,
+:where(html[data-visualize-live]) .table {
+  font: inherit;
+}
+
+:where(html[data-visualize-live]) small,
+:where(html[data-visualize-live]) .text-small {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(html[data-visualize-live]) .table thead :is(th, td) {
+  line-height: inherit;
+}
+
+html>body{padding:0}</style>
+</head>
+<body>
+<noscript>請下載檔案，使用支援 JavaScript 的瀏覽器開啟，才能播放兩個互動模擬。</noscript>
+<main id="odor-simulator" lang="zh-Hant">
+<style>
+#odor-simulator{max-width:1072px;padding:clamp(12px,2vw,22px) clamp(9px,1.7vw,16px) 24px;margin-inline:auto}
+#odor-simulator .stage-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+#odor-simulator .title-block{display:flex;align-items:center;gap:10px}
+#odor-simulator .tabs-wrap{width:min(220px,100%)}
+#odor-simulator .breeze{color:color-mix(in srgb,var(--viz-series-1) 80%,var(--foreground));height:1.8em;width:1.8em}
+#odor-simulator .foot{padding-top:12px;margin-top:16px;border-top:1px solid var(--border);line-height:1.65}
+#odor-simulator .note{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+#odor-simulator .scope{color:color-mix(in srgb,var(--foreground) 76%,var(--background))}
+#odor-simulator .model-note{color:color-mix(in srgb,var(--foreground) 68%,var(--background));margin-top:6px;line-height:1.55}
+#odor-simulator .office-tip{margin-bottom:10px}
+#odor-simulator .foot-lift{max-width:840px;margin-inline:auto}
+@media(max-width:525px){
+ #odor-simulator .stage-heading{gap:9px;margin-bottom:12px}
+ #odor-simulator .tabs-wrap{width:100%}
+ #odor-simulator .office-tip{font-size:14px}
+}
+@media(max-width:345px){
+ #odor-simulator{padding-inline:6px}
+ #odor-simulator .stage-heading{margin-bottom:8px}
+}
+</style>
+<style>
+:root{--font-sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--background:light-dark(#fbfcfe,#101822);--foreground:light-dark(#11243b,#f1f6fd);--muted-foreground:light-dark(#526277,#b0bfd3);--primary:light-dark(#0f6066,#90e3d9);--primary-foreground:light-dark(#fff,#0b2330);--input:light-dark(#c5cfdd,#435164);--color-text-primary:var(--foreground)}
+body{--color-text-primary:var(--foreground)}
+#odor-simulator .breeze{color:var(--primary)}
+#odor-simulator .stage-heading{display:grid;grid-template-columns:1fr minmax(270px,35%) 1fr;gap:16px;border:0;padding-bottom:0;margin-bottom:22px}
+#odor-simulator .title-block h1{font-size:clamp(1.3rem,3vw,1.62rem);letter-spacing:-.045em}
+#odor-simulator .tabs-wrap{width:100%}
+#odor-simulator .nav.nav-pills{gap:3px;background:light-dark(#e8eef4,#1d2a3b);border-radius:13px;padding:4px;flex-wrap:nowrap}
+#odor-simulator .nav .nav-link{font-size:1rem;border-radius:10px;min-width:0;white-space:nowrap;padding:0 8px;background:transparent;color:var(--muted-foreground);border:0;min-height:38px}
+#odor-simulator .nav .nav-link.active{font-weight:600;background:light-dark(white,#33465e);color:var(--foreground);box-shadow:0 1px 5px #08173016}
+#odor-simulator .nav .nav-link:hover{color:var(--primary)}
+#odor-simulator .copy{justify-self:end;display:flex;gap:8px;align-items:center;font:inherit;white-space:nowrap;color:var(--primary);font-size:.94rem;padding:8px 12px;border:1px solid var(--input);background:transparent;cursor:pointer;border-radius:11px;min-height:42px}
+#odor-simulator .copy:hover{background:var(--card)}
+#odor-simulator .copy svg{width:19px;height:19px}
+#odor-simulator .office-tip{margin-bottom:14px;color:var(--muted-foreground)}
+#odor-simulator .btn-primary{font-size:1rem;min-width:4.7em;min-height:42px;border-radius:10px}
+#odor-simulator .form-select{font-size:1rem;min-height:44px;border-radius:10px}
+#odor-simulator .form-label{font-weight:500}
+#odor-simulator .opts,#odor-simulator .selects{padding-top:6px}
+#office-gas-compare .multiple{color:var(--primary);font-weight:650}
+#odor-simulator [hidden]{display:none!important}
+#movie-panel{text-align:center}
+#movie-panel video{display:block;width:min(100%,42svh,490px);margin-inline:auto;border-radius:16px;background:#101b2a;aspect-ratio:9/16}
+#movie-panel p{margin:14px auto 0;color:var(--muted-foreground)}
+#movie-panel a{color:var(--primary);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+#manual-url{display:block;width:100%;margin-bottom:12px;padding:8px;font-size:16px}
+@media(max-width:760px){
+ #odor-simulator .stage-heading{grid-template-columns:1fr auto;gap:10px 6px;margin-bottom:14px}
+ #odor-simulator .tabs-wrap{grid-column:1/-1;grid-row:2}
+ #odor-simulator .stage-heading .copy{grid-column:2;grid-row:1;padding:6px 10px;min-height:40px}
+ #odor-simulator .office-tip .scope{display:none}
+ #odor-simulator .office-tip{margin-bottom:8px}
+ #odor-simulator .foot{line-height:1.6}
+ #odor-simulator{padding:12px clamp(8px,3.4vw,16px) 28px}
+ #odor-simulator .nav .nav-link{min-height:40px}
+}
+@media(max-width:380px){#odor-simulator{padding-inline:8px}#odor-simulator .copy svg{display:none}#odor-simulator .title-block{gap:4px}}
+#odor-simulator .header-actions{display:flex;align-items:center;justify-self:end;gap:14px}
+#odor-simulator .locale{display:inline-flex;min-height:44px;align-items:center;gap:6px;color:var(--primary);text-decoration:none;white-space:nowrap;font-size:.95rem;font-weight:500}
+#odor-simulator .locale:hover{text-decoration:underline;text-underline-offset:4px}
+#odor-simulator .locale svg{width:18px;height:18px}
+#odor-simulator .copy{justify-content:center;min-height:44px}
+#odor-simulator .copy:focus-visible,#odor-simulator .locale:focus-visible,#odor-simulator summary:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+#odor-simulator .stage-heading{grid-template-columns:1fr minmax(290px,34%) 1fr;gap:12px}
+#odor-simulator .title-block h1{white-space:nowrap}
+#odor-simulator .method{margin-top:12px;border-top:1px solid var(--border);color:var(--foreground)}
+#odor-simulator .method summary{cursor:pointer;font-size:1rem;font-weight:550;line-height:1.45;color:var(--primary);padding:12px 0}
+#odor-simulator .method p{max-width:79ch;margin:0 0 10px;font-size:1rem}
+#odor-simulator .method .eq{font-family:Georgia,serif;font-size:1.25rem;letter-spacing:.01em;margin-block:10px}
+#odor-simulator .method .eq sup{font-size:.67em}
+@media(max-width:860px){
+ #odor-simulator .stage-heading{grid-template-columns:1fr auto;gap:10px 6px;margin-bottom:14px}
+ #odor-simulator .tabs-wrap{grid-column:1/-1;grid-row:2}
+ #odor-simulator .header-actions{grid-row:1;grid-column:2;gap:12px}
+ #odor-simulator .title-block h1{font-size:clamp(1.2rem,5vw,1.5rem)}
+ #odor-simulator .title-block{gap:6px}
+ #odor-simulator .copy{padding:6px 10px}
+ #odor-simulator .nav .nav-link{min-height:44px}
+}
+@media(max-width:425px){
+ #odor-simulator .header-actions{gap:8px}
+ #odor-simulator .header-actions .copy{width:44px;padding:0;position:relative}
+ #odor-simulator .header-actions .copy svg{display:block}
+ #odor-simulator .copy span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #odor-simulator .copy[data-feedback] span{clip-path:none;overflow:visible;width:auto;height:auto;background:var(--foreground);color:var(--background);right:0;top:calc(100% + 5px);z-index:4;border-radius:8px;padding:6px 12px}
+}
+@media(max-width:360px){
+ #odor-simulator .locale svg{display:none}
+ #odor-simulator .breeze{width:1.42em;height:1.42em}
+ #odor-simulator .title-block h1{font-size:1.15rem}
+}
+</style><header class="stage-heading">
+ <div class="title-block">
+  <svg class="breeze" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+   <path d="M4 11h12a4 4 0 1 0-4-4M2 16h23a4 4 0 1 0-4-4M6 21h12a4 4 0 1 1-4 4"/>
+  </svg>
+  <h1>放屁模擬器</h1>
+ </div>
+ <div class="tabs-wrap">
+  <div class="nav nav-pills nav-justified" role="tablist" aria-label="切換模擬場景">
+   <button type="button" id="office-choice" class="nav-link active" role="tab" aria-selected="true" aria-controls="office-panel">辦公室</button>
+   <button type="button" id="lift-choice" class="nav-link" role="tab" aria-selected="false" aria-controls="lift-panel">電梯</button>
+   <button type="button" id="movie-choice" class="nav-link" role="tab" aria-selected="false" aria-controls="movie-panel">短片</button>
+  </div>
+ </div>
+<div class="header-actions">
+<a class="locale" id="locale" href="./en/" hreflang="en" aria-label="切換為英文"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span lang="en">English</span></a>
+<button class="copy" id="copylink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg><span aria-live="polite">複製連結</span></button>
+</div>
+</header>
+<input type="text" id="manual-url" aria-label="手動複製連結" readonly hidden>
+<section id="office-panel" role="tabpanel" aria-labelledby="office-choice">
+ <div class="office-tip note text-small">
+  <span>上圖選一人，下圖可選人數或點座位自由組合。</span>
+  <span class="scope">辦公區與會議室　12.75 × 4.35 m</span>
+ </div>
+ <div id="office-gas-compare" lang="zh-Hant">
+<style>
+#office-gas-compare{container-type:inline-size;max-width:1040px;margin-inline:auto}
+#office-gas-compare .body-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,30%,304px);column-gap:3.4%;align-items:center}
+#office-gas-compare .sides{min-width:0}
+#office-gas-compare canvas{display:block;width:100%;height:auto}
+#office-gas-compare .frame-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+#office-gas-compare .head-label{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+#office-gas-compare .frame+.frame{margin-top:14px}
+#office-gas-compare .source-icon{display:inline-block;background:var(--viz-series-1);width:11px;height:11px;border-radius:50%;flex-shrink:0}
+#office-gas-compare .group-icon{background:var(--viz-series-2);border-radius:2px}
+#office-gas-compare .color-key{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+#office-gas-compare .strip{display:block;width:24%;max-width:172px;height:8px;border-radius:4px}
+#office-gas-compare .stats{min-width:0;display:grid;align-content:center;gap:13px}
+#office-gas-compare .stats>div{min-width:0}
+#office-gas-compare .multiple{font-size:calc(var(--font-size-base)*2);font-weight:500;letter-spacing:-.035em;line-height:1.16}
+#office-gas-compare .contrast{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+#office-gas-compare .value-row{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0;flex-wrap:wrap}
+#office-gas-compare .value-row span{display:inline-flex;align-items:center;gap:5px}
+#office-gas-compare .section-title{font-weight:500}
+#office-gas-compare .playing{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:12px 0}
+#office-gas-compare .timer{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#office-gas-compare .opts{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px 14px}
+#office-gas-compare .opts>div{min-width:0}
+#office-gas-compare .notes{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:10px}
+#office-gas-compare .cv-graph{height:94px}
+#office-gas-compare .summary{margin-bottom:5px}
+#office-gas-compare .maxlabel{white-space:nowrap}
+@container (min-width:870px){
+ #office-gas-compare .stats{gap:23px}
+ #office-gas-compare .cv-graph{height:128px}
+}
+@container(max-width:690px){
+ #office-gas-compare .body-grid{grid-template-columns:minmax(0,1fr)}
+ #office-gas-compare .stats{margin-top:15px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+ #office-gas-compare .summary{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:0}
+ #office-gas-compare .multiple{font-size:calc(var(--font-size-base)*1.5)}
+ #office-gas-compare .cv-graph{height:86px}
+ #office-gas-compare .value-row .legendword{display:none}
+ #office-gas-compare .opts{grid-template-columns:1fr 1.25fr}
+ #office-gas-compare .opts>div:last-child{grid-column:1/-1}
+}
+@container(max-width:440px){
+ #office-gas-compare .frame+.frame{margin-top:10px}
+ #office-gas-compare .frame-head{font-size:var(--font-size-small)}
+ #office-gas-compare .stats{column-gap:12px}
+ #office-gas-compare .section-title{font-size:var(--font-size-small)}
+ #office-gas-compare .contrast{gap:8px}
+ #office-gas-compare .summary{row-gap:4px}
+ #office-gas-compare .opts{gap:8px}
+}
+#office-gas-compare .comparison{container-type:inline-size}
+#office-gas-compare .pickers{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 6px}
+#office-gas-compare .pick-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#office-gas-compare .pick-count select{min-height:42px;min-width:6.5em;width:auto;padding-inline:10px 32px;font-weight:550}
+#office-gas-compare .pick-count .source-icon{flex-shrink:0}
+#office-gas-compare .pickers .maxlabel{margin-left:auto;color:var(--muted-foreground)}
+#office-gas-compare .seat-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#office-gas-compare .seat-option{font:inherit;font-weight:550;font-size:1rem;cursor:pointer;border-radius:10px;min-width:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;color:var(--muted-foreground);border:1px solid var(--input);background:transparent}
+#office-gas-compare .seat-option[aria-pressed=true]{color:light-dark(#803100,#ffd3a7);background:light-dark(#ffead1,#492d1d);border-color:light-dark(#e69245,#ad622b)}
+#office-gas-compare .seat-option[aria-pressed=true]::before{content:"";width:6px;height:10px;transform:translateY(-1px) rotate(45deg);border:solid currentColor;border-width:0 2px 2px 0;margin-right:6px}
+#office-gas-compare .seat-option:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+#office-gas-compare .seat-option[aria-disabled=true]{cursor:default}
+#office-gas-compare .seat-option:not([aria-disabled=true]):hover{border-color:var(--primary)}
+#office-gas-compare .pickers .seat-option,#office-gas-compare .pickers select{height:44px}
+#office-gas-compare .pickers .seat-option{width:44px}
+#office-gas-compare .summary .contrast .text-muted{overflow-wrap:normal}
+#office-gas-compare .maxlabel{font-size:.875rem}
+#office-gas-compare .color-key{margin-top:7px}
+#office-gas-compare .comparison .group-icon{width:11px;height:11px}
+@container (max-width:637px){
+ #office-gas-compare .seat-options{order:3;flex-basis:100%;gap:clamp(4px,1.5cqw,10px)}
+ #office-gas-compare .pickers .seat-option{width:100%}
+ #office-gas-compare .pickers{gap:5px 6px}
+}
+@container (max-width:365px){
+ #office-gas-compare .pick-count{gap:5px}
+ #office-gas-compare .pick-count select{min-width:5em;padding-inline:8px 28px}
+ #office-gas-compare .maxlabel{font-size:.8125rem}
+}
+</style>
+<div class="body-grid">
+  <div class="sides">
+    <div class="frame">
+      <div class="frame-head">
+        <span class="head-label"><i class="source-icon"></i><span id="oc-caption">B 一人放屁</span></span>
+        <span class="maxlabel text-small" id="oc-high1"></span>
+      </div>
+      <canvas id="oc-first" class="cursor-interaction" role="img" aria-label="一人放屁的氣味分布，可點選 A 至 F 更換來源" width="1315" height="495"></canvas>
+    </div>
+    <div class="frame comparison">
+      <div class="pickers">
+        <label class="pick-count"><i class="source-icon group-icon"></i><span class="sr-only">下圖放屁人數</span><select id="oc-count" class="form-select" aria-controls="oc-second"><option value="1">1 人</option><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option><option value="6" selected>6 人</option></select></label>
+        <div class="seat-options" role="group" aria-label="下圖選擇座位，最少一人"><button class="seat-option" type="button" data-seat="A" aria-label="座位 A" aria-pressed="true">A</button><button class="seat-option" type="button" data-seat="B" aria-label="座位 B" aria-pressed="true">B</button><button class="seat-option" type="button" data-seat="C" aria-label="座位 C" aria-pressed="true">C</button><button class="seat-option" type="button" data-seat="D" aria-label="座位 D" aria-pressed="true">D</button><button class="seat-option" type="button" data-seat="E" aria-label="座位 E" aria-pressed="true">E</button><button class="seat-option" type="button" data-seat="F" aria-label="座位 F" aria-pressed="true">F</button></div>
+        <span class="maxlabel text-small" id="oc-high6"></span>
+        <span id="oc-group-status" class="sr-only" role="status"></span>
+      </div>
+      <canvas id="oc-second" class="cursor-interaction" role="img" aria-label="下圖可點選座位，調整同時放屁的人數" width="1315" height="495"></canvas>
+    </div>
+    <div class="color-key text-small"><span>淡</span><span class="strip"></span><span>濃</span><span id="oc-plane"></span></div>
+  </div>
+  <div class="stats">
+    <div class="summary" aria-live="polite">
+      <div class="section-title">六席平均暴露量 · 90 秒</div>
+      <div class="contrast"><span class="multiple tabular-nums" id="oc-ratio"></span><span class="text-small text-muted" id="oc-compared">6 人 ÷ B</span></div>
+    </div>
+    <div class="trace">
+      <div class="section-title">六席鼻前平均濃度</div>
+      <div class="value-row text-small tabular-nums">
+        <span><i class="source-icon"></i><span class="legendword upper-label">B</span><span id="oc-11"></span></span>
+        <span><i class="source-icon group-icon"></i><span class="legendword lower-label">6 人</span><span id="oc-16"></span></span>
+      </div>
+      <canvas class="cv-graph" role="img" id="oc-graph1" aria-label="六個座位鼻前平均相對濃度隨時間變化"></canvas>
+    </div>
+    <div class="trace">
+      <div class="section-title">會議室平均濃度</div>
+      <div class="value-row text-small tabular-nums">
+        <span><i class="source-icon"></i><span class="legendword upper-label">B</span><span id="oc-21"></span></span>
+        <span><i class="source-icon group-icon"></i><span class="legendword lower-label">6 人</span><span id="oc-26"></span></span>
+      </div>
+      <canvas class="cv-graph" role="img" id="oc-graph2" aria-label="會議室坐姿鼻高平均相對濃度隨時間變化"></canvas>
+    </div>
+  </div>
+</div>
+<div class="playing">
+  <button type="button" id="oc-play" class="btn btn-primary">暫停</button>
+  <div>
+    <label for="oc-time" class="timer text-small tabular-nums"><span id="oc-timer">0.0 秒</span><span class="text-muted">同步播放 · 4 倍速 / 90 秒</span></label>
+    <input id="oc-time" type="range" class="form-range" min="0" max="90" value="0" step=".1">
+  </div>
+</div>
+<div class="opts">
+  <div><label class="form-label text-small" for="oc-person">上圖單人座位</label><select class="form-select" id="oc-person">
+    <option>A 靠窗左</option><option selected>B 靠窗中</option><option>C 靠窗右</option>
+    <option>D 走道左</option><option>E 走道中</option><option>F 走道右</option>
+  </select></div>
+  <div><label class="form-label text-small" for="oc-wind">假設風向</label><select class="form-select" id="oc-wind">
+    <option>辦公區 → 會議室</option><option>無強制通風</option><option>會議室 → 辦公區</option><option>窗邊 → 走道</option>
+  </select></div>
+  <div><label class="form-label text-small" for="oc-level">平面圖高度</label><select class="form-select" id="oc-level">
+    <option>鼻高 1.2 m</option><option>座高 0.5 m</option>
+  </select></div>
+</div>
+<div class="notes text-small text-muted">
+  <span>每人等量釋放 1 秒</span><span id="oc-speed">風速 0.08 m/s</span><span>屏風高 1.65 m</span><span>曲線取鼻高，1 代表一人份均勻散布全室的濃度</span>
+</div>
+</div>
+<script>
+(()=>{
+'use strict';
+// Save each scene separately. Browsers that disable file storage still run in memory.
+const sceneLocal = (() => {
+  const key = 'air-sim.v1.' + 'office';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key)) } catch {}
+  return {
+    get widgetState() { return saved },
+    async setWidgetState(next) {
+      saved = next;
+      try { localStorage.setItem(key, JSON.stringify(next)) } catch {}
+    }
+  }
+})();
+
+// SI units. Passive tracer in the office and meeting area only.
+// One release uniformly mixed in an empty 12.75 x 4.35 x 2.32 m box = 1.
+// The ventilation, thermal plumes and mixing are illustrative inputs.
+const solveOffice=(()=>{
+  const nx=60, ny=21, nz=12, X=nx+2, Z=X*(ny+2), N=Z*(nz+2);
+  const hx=12.75/nx, hy=4.35/ny, hz=2.32/nz;
+  const ax=1/(hx*hx), ay=1/(hy*hy), az=1/(hz*hz);
+  const stride=[1,X,Z], diff=[ax,ay,az], locations=[1.3,3.62,6.15];
+  const seats=Array.from({length:6},(_,i)=>[locations[i%3],i<3?1.5:3.27,i<3?1:-1]);
+  const vec=()=>new Float32Array(N), solidFree=new Uint8Array(N), warmth=vec();
+  const cells=[], puffs=seats.map(()=>[]), mouths=seats.map(()=>[]), cache=[];
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const a=i+1+(j+1)*X+(k+1)*Z, x=(i+.5)*hx,y=(j+.5)*hy,z=(k+.5)*hz;
+    const screen=Math.abs(x-7.35)<hx/2 && y>=.72 && y<=3.62 && z<1.65;
+    const work=y>1.78 && y<3 && locations.some(cx=>Math.abs(x-cx)<1.085);
+    const meeting=x>9.95 && x<11.2 && y>1.65 && y<3.37;
+    if(screen || (k===3 && (work||meeting)))continue;
+    let solid=false, heat=0;
+    for(const [cx,cy,s] of seats){
+      const dx=x-cx,dy=(y-cy)*s;
+      if(z<1.34){
+        const u=dx/(z<1.09?.23:.15), v=z<.39?(dy-.24)/.14:z<1.09?dy/.17:dy/.13;
+        if(u*u+v*v<=1){solid=true;break}
+      }
+      heat+=Math.exp(-(dx*dx+dy*dy)/.125);
+    }
+    if(solid)continue;
+    cells.push(a);solidFree[a]=1;
+    warmth[a]=.165*heat*Math.min(1,z/.52,(2.32-z)/.82);
+    seats.forEach(([cx,cy,s],m)=>{
+      const xx=(x-cx)**2,dy=(y-cy)*s;
+      const r=xx+(dy+.23)**2+(z-.48)**2;
+      if(r<.085)puffs[m].push([a,Math.exp(-r/.016)]);
+      const d=xx+(dy-.225)**2+(z-1.20)**2;
+      if(d<.095)mouths[m].push([a,Math.exp(-d/.021)]);
+    })
+  }
+  for(const pts of puffs.concat(mouths)){
+    const total=pts.reduce((a,b)=>a+b[1],0);
+    for(const p of pts)p[1]/=total;
+  }
+  // Interpolate between the two cell centers bracketing each sampling plane.
+  // If one layer intersects a solid, use only the accessible layer.
+  function plane(z){
+    const f=z/hz-.5, k=Math.floor(f), list=[];
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+      const a=i+1+(j+1)*X+(k+1)*Z, b=a+Z;
+      if(!solidFree[a]&&!solidFree[b])continue;
+      const w=!solidFree[a]?1:!solidFree[b]?0:f-k;
+      list.push([j*nx+i,a,b,w,(i+.5)*hx>7.35]);
+    }
+    return list
+  }
+  const upper=plane(1.20), lower=plane(.50), ids=Int32Array.from(cells);
+  const nMeeting=upper.filter(row=>row[4]).length;
+  function field(mode){
+    // Volumetric face-rate per unit cell volume (1/s). Equal inflow and
+    // outflow on opposing boundaries, or sealed in mode 1.
+    const q=Array.from({length:6},vec), div=new Float64Array(N), sink=vec();
+    const diag=new Float64Array(N), p=new Float64Array(N);
+    const ux=mode===0?.08:mode===2?-.08:0, vx=vec(),vy=vec();
+    for(const a of cells){
+      const i=a%X-1,j=Math.floor(a/X)%(ny+2)-1;
+      const uy=mode===3 && (i+.5)*hx<7.35?.08:0;
+      const b=(i===0?-ux:i===nx-1?ux:0)/hx+(j===0?-uy:j===ny-1?uy:0)/hy;
+      div[a]=b;sink[a]=Math.max(0,b);
+      if(i===0||i===nx-1)vx[a]=ux*.5;
+      if(j===0||j===ny-1)vy[a]=uy*.5;
+      q[0][a]=ux/hx;q[2][a]=uy/hy;q[4][a]=(warmth[a]+warmth[a+Z])/(2*hz)
+    }
+    for(const a of cells)for(let d=0;d<3;d++){
+      const b=a+stride[d];
+      if(!solidFree[b]){q[d*2][a]=0;continue}
+      diag[a]+=diff[d];diag[b]+=diff[d];
+      const v=q[d*2][a];div[a]+=v;div[b]-=v;
+    }
+    // Discrete pressure projection with no flow through desks, people or screen.
+    for(let it=0;it<440;it++){
+      let err=0;
+      for(let n=0;n<ids.length;n++){
+        const a=ids[n];
+        const dp=((p[a-1]+p[a+1])*ax+(p[a-X]+p[a+X])*ay+
+           (p[a-Z]+p[a+Z])*az-div[a])/diag[a]-p[a];
+        p[a]+=1.948*dp;err=Math.max(err,Math.abs(dp))
+      }
+      if(err<1e-9)break;
+    }
+    const loss=vec(), mixing=.012;
+    let peak=0;
+    for(const a of cells){
+      for(let d=0;d<3;d++){
+        const b=a+stride[d];if(!solidFree[b])continue;
+        const v=q[d*2][a]+diff[d]*(p[a]-p[b]);
+        if(d===0){vx[a]+=.5*hx*v;vx[b]+=.5*hx*v}
+        if(d===1){vy[a]+=.5*hy*v;vy[b]+=.5*hy*v}
+        const plus=mixing*diff[d]+Math.max(0,v),minus=mixing*diff[d]+Math.max(0,-v);
+        q[d*2][a]=minus;q[d*2+1][b]=plus;
+        loss[a]+=plus;loss[b]+=minus;
+      }
+      loss[a]+=sink[a];peak=Math.max(peak,loss[a])
+    }
+    // Explicit conservative upwinding with a positivity-preserving time step.
+    const sub=Math.ceil(peak/.94);
+    for(const a of cells){
+      for(const v of q)v[a]/=sub;
+      loss[a]=1-loss[a]/sub;
+    }
+    function projected(level){
+      const x=new Float32Array(nx*ny),y=new Float32Array(nx*ny);
+      for(const [ix,a,b,w] of level){
+        x[ix]=vx[a]*(1-w)+vx[b]*w;y[ix]=vy[a]*(1-w)+vy[b]*w;
+      }
+      return {vx:x,vy:y}
+    }
+    return {q,stay:loss,sub,runs:[],groups:new Map(),air:projected(upper),lowAir:projected(lower)}
+  }
+  function simulate(set,inputs){
+    const {q,stay,sub}=set,[xp,xm,yp,ym,zp,zm]=q;
+    const rate=nx*ny*nz/sub;
+    const frames=[],low=[],values=[],meeting=[];
+    let c=vec(),out=vec();
+    for(let f=0;f<=90;f++){
+      if(f)for(let t=0;t<sub;t++){
+        for(let a=Z+X+1;a<N-Z-X-1;a++){
+          out[a]=stay[a]*c[a]+xp[a]*c[a+1]+xm[a]*c[a-1]
+           +yp[a]*c[a+X]+ym[a]*c[a-X]+zp[a]*c[a+Z]+zm[a]*c[a-Z];
+        }
+        if(f===1)for(const [a,w] of inputs)out[a]+=rate*w;
+        const tmp=out;out=c;c=tmp
+      }
+      const hi=new Float32Array(nx*ny),lo=new Float32Array(nx*ny);
+      let sum=0;
+      for(const [ix,a,b,w,right] of upper){
+        hi[ix]=c[a]*(1-w)+c[b]*w;if(right)sum+=hi[ix]
+      }
+      for(const [ix,a,b,w] of lower)lo[ix]=c[a]*(1-w)+c[b]*w;
+      frames.push(hi);low.push(lo);meeting.push(sum/nMeeting);
+      values.push(mouths.map(pts=>pts.reduce((total,p)=>total+c[p[0]]*p[1],0)));
+    }
+    return {frames,low,values,meeting}
+  }
+  // Bits 0..5 select A..F. Each selected seat contributes one full release.
+  // Keep the two panels independent even when they show the same single seat.
+  function group(set,mask){
+    const recent=set.groups;
+    let record=recent.get(mask);
+    if(record)recent.delete(mask);
+    else{
+      record=simulate(set,puffs.filter((_,i)=>mask&(1<<i)).flat());
+      if(recent.size===3)recent.delete(recent.keys().next().value);
+    }
+    recent.set(mask,record);
+    return record
+  }
+  return function solveOffice(source=1,mode=0,mask=63){
+    if(!Number.isInteger(mask)||mask<1||mask>63)throw new RangeError('Select at least one seat from A to F');
+    const set=cache[mode]||(cache[mode]=field(mode));
+    const single=set.runs[source]||(set.runs[source]=simulate(set,puffs[source]));
+    return {single,all:group(set,mask),nx,ny,air:set.air,lowAir:set.lowAir}
+  }
+})();
+const host=document.getElementById('office-gas-compare'), $=q=>host.querySelector(q);
+const slides=[$('#oc-first'),$('#oc-second')],charts=[$('#oc-graph1'),$('#oc-graph2')];
+const slider=$('#oc-time'),sourceSel=$('#oc-person'),windSel=$('#oc-wind'),heightSel=$('#oc-level'),playBtn=$('#oc-play');
+const {sin,cos,PI,round,abs,pow,max,min,sqrt,floor,exp}=Math,tau=PI*2,clamp=(x,l=0,r=1)=>min(r,max(l,x));
+const positions=Array.from({length:6},(_,i)=>[[130,362,615][i%3],i<3?150:327,i<3?1:-1]);
+const width=1315,height=495,ox=20,oy=39,labels='ABCDEF';
+let who=1,groupMask=63,wind=0,level=0,time=1.5,running=true,model,series,scaleTop;
+function mix(a,b,t){return a.map((x,i)=>x+(b[i]-x)*t)}
+function ink(a,k=1){return 'rgba('+a.map(x=>clamp(round(x),0,255)).join(',')+','+k+')'}
+function canvas(w,h){const el=document.createElement('canvas');el.width=w;el.height=h;return el}
+const probe=document.createElement('span'),test=canvas(1,1).getContext('2d',{willReadFrequently:true});probe.hidden=true;host.append(probe);
+function color(s){
+ probe.style.color='var(--'+s+')';test.fillStyle=getComputedStyle(probe).color;test.fillRect(0,0,1,1);
+ return Array.from(test.getImageData(0,0,1,1).data.slice(0,3))
+}
+const base=canvas(width,height),overlay=canvas(width,height);
+let g,fg,bg,dark,light,blue,orange,turq,yellow,violet,coal,steel,slate,graphite,cloud,white,peach,sepia,floorTint,darkMode,gas=[];
+function palette(){
+ fg=color('foreground');bg=color('background');darkMode=bg[1]<fg[1];
+ dark=darkMode?bg:fg;light=darkMode?fg:bg;
+ blue=color('viz-series-1');orange=color('viz-series-2');turq=color('viz-series-6');yellow=color('yellow');violet=color('viz-series-5');
+ coal=mix(dark,blue,.10);graphite=mix(coal,light,.18);slate=mix(graphite,blue,.22);
+ steel=mix(slate,light,.54);cloud=mix(steel,light,.68);white=mix(light,blue,.04);peach=mix(light,orange,.51);
+ sepia=mix(dark,orange,.26);floorTint=mix(steel,light,darkMode?.46:.62);
+ const hues=[mix(floorTint,light,.05),mix(yellow,light,.26),yellow,orange,mix(orange,color('red'),.86),mix(color('red'),color('purple'),.38)];
+ gas=Array.from({length:3001},(_,i)=>{
+   const t=clamp(Math.log(1+i/100)/Math.log(31)),u=5*t,j=min(4,floor(u));
+   return [...mix(hues[j],hues[j+1],u-j),round(215*(1-exp(-1.8*sqrt(i/100)))*(.5+.5*t))]
+ });
+ $('.strip').style.background='linear-gradient(to right,'+hues.map(c=>ink(c)).join(',')+')'
+}
+function linear(x,y,w,h,colors){
+ const a=g.createLinearGradient(x,y,x+w,y+h);
+ colors.forEach((c,i)=>a.addColorStop(i/(colors.length-1),typeof c==='string'?c:ink(c)));return a
+}
+function fill(c){return Array.isArray(c)?ink(c):c}
+function rect(x,y,w,h,r,c,edge,lw=1){
+ g.beginPath();g.roundRect(x,y,w,h,r);
+ if(c){g.fillStyle=fill(c);g.fill()}
+ if(edge){g.lineWidth=lw;g.strokeStyle=fill(edge);g.stroke()}
+}
+function oval(x,y,a,b,c,angle=0,stroke,lw=1){
+ g.beginPath();g.ellipse(x,y,a,b,angle,0,tau);
+ if(c){g.fillStyle=fill(c);g.fill()}
+ if(stroke){g.strokeStyle=fill(stroke);g.lineWidth=lw;g.stroke()}
+}
+function line(x,y,u,v,c,w=1){
+ g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=w;g.strokeStyle=fill(c);g.stroke()
+}
+function shadow(dx=0,dy=0,blur=0,alpha=0){
+ g.shadowColor=ink(coal,alpha);g.shadowBlur=blur;g.shadowOffsetX=dx;g.shadowOffsetY=dy
+}
+function local(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);fn();g.restore()}
+function set(target){g=target.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,target.width,target.height);g.translate(ox,oy);g.lineJoin='round';g.lineCap='round'}
+function seat(x,y,rot){
+ local(x,y,rot,()=>{
+   shadow(3,5,9,.31);
+   for(let k=0;k<5;k++){
+     const u=27*sin(k*1.257),v=27*cos(k*1.257);
+     line(0,0,u,v,slate,4);oval(u,v,4,3,coal,k*1.257)
+   }
+   rect(-23,-23,46,46,10,slate);shadow();
+   rect(-22,-24,44,43,10,linear(-22,-24,40,33,[graphite,slate,coal]),ink(coal,.8),1.1);
+   for(let s of [-1,1]){
+     rect(26*s-3,-17,6,26,3,linear(26*s-3,-17,6,14,[steel,coal,graphite]),coal);
+     line(23*s,-21,23*s,-12,slate,2);
+   }
+   rect(-23,-29,46,10,4,linear(-23,-29,0,10,[graphite,steel,slate,coal]),coal)
+ })
+}
+function workDesk(x,j){
+ const a=x-108.5;
+ shadow(5,12,18,.32);
+ rect(a,177,217,122,2,slate);shadow();
+ rect(a,175,217,122,2,linear(a,175,208,8,[steel,light,cloud]));
+ rect(a,169,217,123,2,linear(a,169,141,162,[light,cloud,white]),ink(slate,.48),1.8);
+ line(a+1,230.5,a+216,230.5,steel,3.2);
+ line(a+1,232.5,a+216,232.5,white,1.7);
+ for(let n=0;n<2;n++)local(x,n?292:169,n?PI:0,()=>{
+   shadow(2,3,4,.27);
+   rect(-22,13,44,13,1.6,slate);shadow();
+   for(let k=0;k<3;k++)for(let i=0;i<12;i++)rect(-20+3.4*i,14+k*3.3,2.55,2.2,.35,ink(steel,.8));
+   rect(-10,23,19,1.7,.45,steel);
+   oval(-32,18,4.1,7,linear(-36,15,8,0,[coal,steel,slate]));
+   rect(-16,35,32,15,2,linear(-16,35,4,15,[slate,steel,slate]));
+   rect(-5,40,10,11,2,coal);
+   shadow(2,4,6,.25);
+   rect(-37,44,74,11,3,coal);shadow();
+   rect(-35,45,70,6,1,linear(-35,45,70,0,[slate,blue,slate]));
+   line(-35,52,34,52,graphite,2.4);
+   // Small stacks of files, writing pads, cups and desk plants.
+   const right=(n+j)%2===0?1:-1;
+   local(right*77,35,.045,()=>{
+     const spines=[slate,blue,cloud,mix(orange,white,.45),graphite,turq];
+     shadow(2,2,4,.19);
+     for(let i=0;i<6;i++){
+       rect(-21+7*i,-12-(i%2)*3,6,28+(i%2)*3,1,spines[(i+j*2+n)%6]);line(-20+7*i,8,-17+7*i,8,cloud,1.7)
+     }
+     shadow()
+   });
+   if((j+n)%3===0)plant(-right*78,31,10);
+   else if((j+n)%3===1){
+     shadow(2,2,4,.36);oval(-right*69,22,8,8,white);shadow();oval(-right*69,22,5.5,5.5,sepia);
+     rect(-right*69+6,20,5,5,2,null,white,2)
+   }else local(-right*79,28,-.11,()=>{
+     shadow(1,2,4,.19);rect(-10,-14,21,28,1,white);shadow();rect(-10,-14,3,28,0,blue);
+     for(let k=0;k<5;k++)line(-4,-9+3*k,7,-9+3*k,ink(steel,.8),1)
+   })
+ })
+}
+function plant(x,y,r){
+ shadow(2,3,r,.34);oval(x,y,r,r,white);shadow();oval(x,y,r*.82,r*.82,sepia);
+ for(let k=0;k<10;k++)local(x,y,k*2.399,()=>{
+   const c=mix(turq,slate,k%2?.62:.1);
+   oval(0,r*(k<6?.82:.4),.37*r,.835*r,c);
+   line(0,0,0,r,ink(white,.25),1.2)
+ })
+}
+function person(x,y,sign,i){
+ const shirt=[blue,turq,violet,mix(slate,blue,.25),mix(turq,white,.23),mix(violet,blue,.5)][i];
+ const skin=mix(peach,sepia,[.08,.0,.33,.1,.0,.24][i]),hair=[graphite,mix(sepia,coal,.5),coal,slate,sepia,mix(coal,steel,.32)][i];
+ local(x,y,sign>0?0:PI,()=>{
+   shadow(2,3,6,.3);
+   rect(-25,-16,50,34,15,linear(-25,-16,45,30,[mix(shirt,white,.32),shirt,mix(shirt,coal,.52)]));
+   shadow();
+   for(let side of [-1,1]){
+     const dx=side*(side===1?14:21);
+     line(21*side,0,24*side,18,mix(shirt,coal,.22),12);
+     line(24*side,18,dx,30,shirt,11);
+     line(dx,30,dx*.72,35,skin,8.5);
+     oval(16*side,3,4,5.6,skin)
+   }
+   oval(0,6,15.5,15,skin);oval(0,20,3.5,3,skin);
+   const col=g.createRadialGradient(-6,-6,1,0,0,21);
+   col.addColorStop(0,ink(mix(hair,white,.32)));col.addColorStop(.55,ink(hair));col.addColorStop(1,ink(coal));
+   shadow(1,3,4,.38);oval(0,1,i===4?19:17.3,17.2,col);shadow();
+   if(i===1||i===4)oval(2,-11,i===1?8.3:11,i===1?8.3:14,col,-.2);
+   if(i===2)for(let j=0;j<10;j++)oval(13*cos(j*.628),13*sin(j*.628),5,5,ink(hair,.8));
+   for(let k=0;k<4;k++){
+     g.beginPath();g.arc(1,1,7+2.3*k,3.35,4.65);g.strokeStyle=ink(white,.14);g.lineWidth=1;g.stroke()
+   }
+ })
+}
+function furniture(){
+ set(base);
+ // Long room from the supplied plan. All drawing coordinates are in centimetres.
+ rect(-16,-14,1307,464,4,linear(-10,-14,22,460,[steel,graphite,steel]));
+ rect(0,0,1275,435,0,linear(0,0,80,440,[white,floorTint,mix(floorTint,steel,.22)]));
+ for(let x=0;x<1275;x+=85)line(x,0,x,435,ink(slate,.13),1.3);
+ for(let y=0;y<435;y+=87)line(0,y,1275,y,ink(slate,.12),1.3);
+ rect(0,0,1275,435,0,null,ink(coal,.17),5);
+ g.save();g.beginPath();g.rect(0,0,1275,435);g.clip();
+ for(let x=38;x<1260;x+=104){
+   g.beginPath();g.moveTo(x,0);g.lineTo(x+97,0);g.lineTo(x+45,160);g.lineTo(x-52,160);g.closePath();g.fillStyle=linear(0,0,0,160,[ink(white,.72),ink(white,0)]);g.fill()
+ }
+ g.restore();
+ // North-facing glazing and wall returns.
+ rect(-12,-28,1299,27,2,steel,slate,2);
+ for(let x=26;x<1250;x+=102){
+   rect(x,-30,99,29,1,linear(x,-28,0,29,[steel,mix(blue,white,.68),white,steel,white]),ink(slate,.54),1.6);
+   line(x+3,-29,x+3,-3,white,2.5)
+ }
+ rect(-16,-27,15,463,0,linear(-16,0,16,0,[slate,steel,graphite]));
+ rect(1275,-27,15,463,0,linear(1275,0,16,0,[graphite,steel,slate]));
+ rect(-16,435,1306,14,1,linear(0,435,0,14,[slate,steel,graphite]));
+ // Projector screen on the right-hand wall.
+ rect(1258,105,14,249,4,linear(1258,0,14,0,[white,steel,graphite]));
+ rect(1248,136,10,189,2,white,slate,1.4);
+ rect(1225,197,31,50,4,cloud,steel,2);
+ rect(1220,208,7,24,2,slate);
+ // Desks and the eight-chair meeting table.
+ positions.forEach(([x,y,d])=>seat(x,y,d===1?0:PI));
+ [130,362,615].forEach(workDesk);
+ for(const y of [190,251,312]){
+   seat(964,y,-PI/2);seat(1151,y,PI/2)
+ }
+ seat(1057,135,0);seat(1057,367,PI);
+ shadow(4,10,16,.32);
+ rect(995,162,125,172,4,steel);shadow();
+ rect(995,154,125,173,4,linear(995,154,133,172,[white,mix(white,orange,.17),cloud]),ink(slate,.65),2);
+ rect(1049,218,17,43,4,steel);rect(1052,220,11,39,2,slate);
+ for(const y of [183,296])local(1022,y,-.06,()=>{
+   rect(-11,-14,21,28,1,white,steel,1);
+   for(let j=0;j<4;j++)line(-6,-8+4*j,7,-8+4*j,steel,1)
+ });
+ for(const y of [192,291]){oval(1097,y,7,7,slate);oval(1097,y,5,5,white)}
+ plant(1219,47,17);plant(46,390,14);
+ set(overlay);
+ // Movable divider with free gaps at both ends, and seated people.
+ shadow(6,4,6,.31);
+ for(let k=0;k<3;k++){
+   const y=72+k*96.66;
+   rect(729,y-8,12,104,2,linear(729,y,12,0,[steel,graphite,slate,steel]),graphite,1);
+ }
+ shadow();
+ for(let k=0;k<4;k++){
+   const y=69+k*96.6;rect(719,y-2,32,5,2,steel,slate);rect(730,y-9,10,10,2,white,graphite,1)
+ }
+ positions.forEach(([x,y,s],i)=>person(x,y,s,i))
+}
+function sample(a,x,y){
+ const u=clamp(x*60/1275-.5,0,58.999999),v=clamp(y*21/435-.5,0,19.999999);
+ const i=floor(u),j=floor(v),k=i+j*60,tx=u-i,ty=v-j;
+ return (a[k]+(a[k+1]-a[k])*tx)*(1-ty)+(a[k+60]+(a[k+61]-a[k+60])*tx)*ty
+}
+// A browser can defer copying the heat layer until it composites the frame.
+// Keep both the source and the output bound to one scenario for their lifetime.
+function createHeatLayer(target,key){
+ const output=target.getContext('2d',{willReadFrequently:true});
+ const fog=canvas(420,147),fc=fog.getContext('2d',{willReadFrequently:true});
+ const cloudImage=fc.createImageData(fog.width,fog.height),field=new Float32Array(1260);
+ return function paint(){
+   const record=model[key];
+   const f=level?record.low:record.frames,n=floor(time),frac=time-n,a=f[n],b=f[min(90,n+1)];
+   for(let i=0;i<a.length;i++)field[i]=a[i]+(b[i]-a[i])*frac;
+   const d=cloudImage.data;
+   let p=0;
+   for(let y=0;y<147;y++)for(let x=0;x<420;x++){
+     const val=sample(field,(x+.5)*1275/420,(y+.5)*435/147);
+     const c=gas[min(3000,round(val*100))];
+     d[p++]=c[0];d[p++]=c[1];d[p++]=c[2];d[p++]=c[3]
+   }
+   fc.putImageData(cloudImage,0,0);
+   output.drawImage(fog,0,0,1275,435)
+ }
+}
+const panelHeat=[createHeatLayer(slides[0],'single'),createHeatLayer(slides[1],'all')];
+let trails=[];
+// Short paths follow the projected two-dimensional velocity in the chosen plane.
+function streamlines(){
+ trails=[];
+ const v=level?model.lowAir:model.air;
+ let seed=16;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let j=0;j<6;j++)for(let i=0;i<17;i++){
+   let x=(i+rand())*75,y=(j+rand())*72.5;
+   const trail=[],phase=rand()*3;
+   for(let k=0;k<=30;k++){
+     if(x<5||x>1270||y<8||y>427||abs(x-735)<10&&y>68&&y<364)break;
+     trail.push([x,y]);
+     const dx=sample(v.vx,x,y)*10,dy=sample(v.vy,x,y)*10;
+     x+=sample(v.vx,x+dx*.5,y+dy*.5)*10;
+     y+=sample(v.vy,x+dx*.5,y+dy*.5)*10
+   }
+   if(trail.length>8)trails.push([phase,trail])
+ }
+}
+function showAir(){
+ if(wind===1)return;
+ for(const [phase,trail] of trails){
+   const t=(time+phase)%3*10,n=floor(t),v=t-n,p=trail[n],q=trail[n+1],a=trail[max(n-9,0)];
+   if(!p||!q)continue;
+   const x=p[0]+(q[0]-p[0])*v,y=p[1]+(q[1]-p[1])*v,mag=Math.hypot(x-a[0],y-a[1]);
+   if(mag<3.5)continue;
+   const alpha=clamp(min(1,(trail.length-t)/6,t/6));
+   line(a[0],a[1],x,y,ink(coal,.21*alpha),3);
+   line(a[0],a[1],x,y,ink(white,.81*alpha),2.2);
+   oval(x,y,2.4,2.4,ink(white,.92*alpha))
+ }
+}
+function tag(x,y,text,size){
+ g.font='500 '+size+'px system-ui';g.textBaseline='middle';g.textAlign='center';
+ const k=g.measureText(text).width+size*.74;
+ rect(x-k/2,y-size*.68,k,size*1.36,size*.23,ink(white,.86));
+ g.fillStyle=ink(coal);g.fillText(text,x,y+1)
+}
+function layout(which){
+ const target=slides[which],win=target.clientWidth,sign=which?orange:blue;
+ set(target);g.drawImage(base,-ox,-oy);panelHeat[which]();showAir();g.drawImage(overlay,-ox,-oy);
+ const radius=clamp(1315*10.5/max(270,win),21,38);
+ positions.forEach(([x,y,s],i)=>{
+    const active=which?!!(groupMask&(1<<i)):who===i;
+    const cy=s===1?65:395,r=radius;
+    if(active){
+       const k=clamp(1-time/8);
+       if(k)oval(x,y-s*24,39+time*5,39+time*5,null,0,ink(sign,k*.89),4);
+       line(x,cy+s*r,x,y-s*38,ink(coal,.52),3.5);
+       oval(x,y-s*36,5,5,sign,0,coal,1.3)
+    }
+    shadow(0,2,4,.24);
+    if(active&&which)rect(x-r,cy-r,2*r,2*r,r*.29,sign,white,2.6);
+    else oval(x,cy,r,r,active?sign:ink(white,.93),0,active?white:slate,active?3:1.9);
+    shadow();
+    g.fillStyle=ink(coal);g.font='bold '+round(radius*1.22)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(labels[i],x,cy+1);
+ });
+ const fs=clamp(1315*11.5/max(272,win),21,43);
+ tag(1057,64,'會議室',fs);
+ if(win>395)tag(852,215,'活動屏風',fs);
+ else local(812,215,0,()=>{tag(0,0,'屏風',fs)});
+ if(win>520)tag(246,29,'景觀窗',fs);
+}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const integral=a=>a.reduce((s,v)=>s+v,0)-.5*(a[0]+a[a.length-1]);
+const countSelect=$('#oc-count');
+const seatButtons=Array.from(host.querySelectorAll('.seat-option'));
+const isEn=host.lang==='en';
+function groupSeats(mask=groupMask){
+ return [...labels].filter((_,i)=>mask&(1<<i))
+}
+function renderSeats(){
+ const seats=groupSeats(),n=seats.length;
+ countSelect.selectedIndex=n-1;
+ seatButtons.forEach((btn,i)=>{
+   const selected=!!(groupMask&(1<<i));
+   btn.setAttribute('aria-pressed',String(selected));
+   btn.setAttribute('aria-disabled',String(selected&&n===1));
+ });
+ const groupLabel=n===1?seats[0]:(isEn?n+' people':n+' 人');
+ const title=seats.join(isEn?', ':'、');
+ $('#oc-group-status').textContent=isEn?'Lower map · '+groupLabel+' · seats '+title:'下圖選了 '+n+' 人，座位 '+title;
+ $('#oc-compared').textContent=groupLabel+' ÷ '+labels[who];
+ for(const el of host.querySelectorAll('.upper-label'))el.textContent=labels[who];
+ for(const el of host.querySelectorAll('.lower-label'))el.textContent=groupLabel;
+ return isEn?'Selected seats '+title:'選取 '+title+' 共 '+n+' 人'
+}
+function selectMask(next){
+ if(!Number.isInteger(next)||next<1||next>63||next===groupMask)return;
+ groupMask=next;
+ if(running)time=1.8;
+ scenario();remember()
+}
+function toggleSeat(i){
+ const next=groupMask^(1<<i);
+ if(next)selectMask(next);
+ else $('#oc-group-status').textContent=isEn?'Select another seat before removing the last one.':'請先選另一個座位，至少要留一人。'
+}
+countSelect.addEventListener('change',()=>{
+ const n=countSelect.selectedIndex+1;
+ // Keep selected seats, giving the reference person priority when already selected.
+ const order=[who,...positions.map((p,i)=>i).filter(i=>i!==who)];
+ const chosen=order.filter(i=>groupMask&(1<<i));
+ const extras=order.filter(i=>!(groupMask&(1<<i)));
+ selectMask([...chosen,...extras].slice(0,n).reduce((mask,i)=>mask|(1<<i),0))
+});
+seatButtons.forEach((btn,i)=>btn.addEventListener('click',()=>toggleSeat(i)));
+function sharedScenario(){
+ const q=new URLSearchParams(location.search),seats=q.get('seats'),solo=q.get('solo');
+ if(!seats||!/^[A-F]{1,6}$/.test(seats)||new Set(seats).size!==seats.length)return null;
+ return {
+   who:solo&&/^[A-F]$/.test(solo)?labels.indexOf(solo):1,
+   groupMask:[...seats].reduce((mask,s)=>mask|(1<<labels.indexOf(s)),0),
+   wind:/^[0-3]$/.test(q.get('wind'))?Number(q.get('wind')):0,
+   level:q.get('height')==='seat'?1:0
+ }
+}
+function updateShareSettings(){
+ const q=new URLSearchParams({solo:labels[who],seats:groupSeats().join(''),wind:String(wind),height:level?'seat':'nose'});
+ host.dataset.scenario=q.toString();
+ host.dispatchEvent(new Event('scenariochange'));
+ // Keep an opened share link in sync with later choices, including reloads.
+ if(location.search&&new URLSearchParams(location.search).has('seats')){
+   try{history.replaceState(null,'',location.pathname+'?'+q+location.hash)}catch{}
+ }
+}
+function stats(){
+ const groupDescription=renderSeats();
+ const records=[model.single,model.all];
+ series=[records.map(r=>r.values.map(mean)),records.map(r=>r.meeting)];
+ scaleTop=Math.ceil(max(...series.flat(2))/2)*2;
+ const ratio=integral(series[0][1])/integral(series[0][0]);
+ $('#oc-ratio').textContent=(ratio<.1?ratio.toFixed(2):ratio.toFixed(1))+' 倍';
+ records.forEach((r,j)=>{
+   const totals=positions.map((_,k)=>integral(r.values.map(row=>row[k])));
+   const worst=labels[totals.indexOf(max(...totals))];
+   $(j?'#oc-high6':'#oc-high1').textContent='90 秒暴露最高　'+worst+' 座';
+   slides[j].setAttribute('aria-label',(j?groupDescription:labels[who]+' 一人')+'放屁，'+windSel.options[wind].text+'，'+heightSel.options[level].text+'，90 秒暴露最高為 '+worst+' 座')
+ });
+ $('#oc-speed').textContent=wind===1?'無強制通風':'進風 0.08 m/s';
+ $('#oc-caption').textContent=labels[who]+' 一人放屁';
+ $('#oc-plane').textContent=heightSel.options[level].text;
+}
+function resizePlots(){
+ for(const c of charts){
+   const cs=c.getBoundingClientRect(),ww=round(cs.width*2),hh=round(cs.height*2);
+   if(c.width!==ww||c.height!==hh){c.width=ww;c.height=hh}
+ }
+}
+function plot(j){
+ const cv=charts[j];g=cv.getContext('2d');
+ const W=cv.width/2,H=cv.height/2;
+ if(W<50||H<40)return;
+ const ax=21,bx=W-6,top=9,baseY=H-21,gray=ink(mix(fg,bg,.31)),data=series[j];
+ const xx=t=>ax+(bx-ax)*t/90,yy=v=>baseY-(baseY-top)*v/scaleTop;
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,W,H);
+ g.lineJoin='round';g.font='11px system-ui';g.textBaseline='middle';
+ g.fillStyle=gray;g.textAlign='right';
+ for(let k=0;k<=2;k++){
+   const n=scaleTop*k/2,y=yy(n);
+   line(ax,y,bx,y,ink(fg,k?.12:.29),1);g.fillText(String(n),ax-5,y)
+ }
+ for(let t of [0,45,90]){
+   g.textAlign=t===90?'right':'center';g.fillText(t===90?'90 秒':String(t),xx(t),baseY+13)
+ }
+ const x=xx(time);
+ line(x,top,x,baseY,ink(fg,.48),1);
+ for(let k=1;k>=0;k--){
+   const a=data[k],c=k?orange:blue,t=floor(time),v=a[t]+(a[min(90,t+1)]-a[t])*(time-t);
+   g.beginPath();g.moveTo(xx(0),yy(a[0]));
+   for(let i=1;i<=90;i++)g.lineTo(xx(i),yy(a[i]));
+   g.strokeStyle=ink(c,.92);g.lineWidth=2.1;g.stroke();
+   if(k===0)oval(x,yy(v),3.7,3.7,c,0,bg,1.1);
+   else rect(x-3.4,yy(v)-3.4,6.8,6.8,.8,c,bg,1.1);
+   const display=v===0?'0.00':v<.01?'＜0.01':v.toFixed(2);
+   $('#oc-'+(j+1)+(k?'6':'1')).textContent=display
+ }
+}
+function draw(){
+ layout(0);layout(1);plot(0);plot(1);
+ slider.value=String(time);$('#oc-timer').textContent=time.toFixed(1)+' 秒'
+}
+let ticket=0,visible=true,previous=null,hold=null;
+function schedule(){
+ if(visible&&running&&!document.hidden&&!ticket)ticket=requestAnimationFrame(tick)
+}
+function tick(now){
+ ticket=0;
+ if(!running||!visible||document.hidden)return;
+ if(time>=90){
+   if(!hold)hold=now;
+   if(now-hold>=2250){time=0;previous=now;hold=null;draw()}
+ }else if(previous===null||now-previous>=32){
+    if(previous!==null)time=min(90,time+min(now-previous,140)*.004);
+    previous=now;draw()
+ }
+ schedule()
+}
+function refresh(){
+ playBtn.textContent=running?'暫停':time>=90?'重播':'播放';
+ previous=null;hold=null;draw();schedule()
+}
+function remember(){
+ sceneLocal.setWidgetState?.({
+   modelContent:{seat:labels[who],seats:groupSeats().join(''),airflow:windSel.options[wind].text,height:heightSel.options[level].text,ratio90s:$('#oc-ratio').textContent},
+   privateContent:{who,groupMask,wind,level,time:round(time*10)/10,running}
+ })?.catch(()=>{})
+}
+window.addEventListener('scene:save',remember);
+function scenario(){
+ model=solveOffice(who,wind,groupMask);stats();updateShareSettings();streamlines();refresh()
+}
+function restore(s){
+ const v=sharedScenario()||s?.privateContent||{},option=(x,l,d)=>Number.isInteger(x)&&x>=0&&x<l?x:d;
+ groupMask=option(v.groupMask,64,63)||63;
+ who=sourceSel.selectedIndex=option(v.who,6,1);wind=windSel.selectedIndex=option(v.wind,4,0);
+ level=heightSel.selectedIndex=option(v.level,2,0);
+ running=typeof v.running==='boolean'?v.running:!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ time=Number.isFinite(v.time)?clamp(v.time,0,90):running?1.8:25;
+ scenario()
+}
+function change(){
+ who=sourceSel.selectedIndex;wind=windSel.selectedIndex;level=heightSel.selectedIndex;
+ scenario();remember()
+}
+for(const s of [sourceSel,windSel,heightSel])s.addEventListener('change',change);
+playBtn.addEventListener('click',()=>{
+ running=!running;
+ if(time>=90&&running)time=0;
+ refresh();remember()
+});
+slider.addEventListener('input',()=>{running=false;time=slider.valueAsNumber;refresh()});
+slider.addEventListener('change',remember);
+slides.forEach((map,index)=>map.addEventListener('click',e=>{
+ const b=map.getBoundingClientRect(),x=(e.clientX-b.left)*width/b.width-ox,y=(e.clientY-b.top)*height/b.height-oy;
+ const seat=positions.findIndex(([cx,cy])=>abs(x-cx)<100&&(cy===150?y<208:y>255));
+ if(seat<0)return;
+ if(index===1)toggleSeat(seat);
+ else if(seat!==who){sourceSel.selectedIndex=seat;if(running)time=1.8;change()}
+}));
+
+function repaint(){palette();furniture();resizePlots();draw()}
+palette();furniture();resizePlots();restore(sceneLocal.widgetState);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);
+if(document.documentElement)new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme','style']});
+const resize=new ResizeObserver(()=>{resizePlots();draw()});resize.observe(host);resize.observe(charts[0]);
+new IntersectionObserver(rows=>{visible=rows[0].isIntersecting;previous=null;schedule()}).observe(host);
+document.addEventListener('visibilitychange',()=>{previous=null;schedule()})
+})();
+</script>
+
+ <footer class="foot text-small">
+  <div>上、下圖使用同一濃度色階。兩圖都以六個座位的鼻前濃度計算 90 秒平均累積暴露量，倍數為下圖除以上圖。</div>
+  <p class="model-note">這是簡化的氣流模擬，非現場實測。模型空間高 2.32 m，風速與屏風高度採假設值。濃度倍數不等於聞起來有多臭。</p>
+ </footer>
+</section>
+<section id="lift-panel" role="tabpanel" aria-labelledby="lift-choice" hidden>
+ <div id="lift-wind-tw" lang="zh-Hant">
+  <style>
+    #lift-wind-tw { container-type:inline-size; max-width:840px; margin-inline:auto; --teal: color-mix(in srgb,var(--viz-series-6) 53%,var(--foreground)); }
+    #lift-wind-tw .stage {display:grid; grid-template-columns:minmax(0,1fr) minmax(224px,34%); align-items:center; column-gap:4%; margin-block:10px 14px}
+    #lift-wind-tw .main {min-width:0}
+    #lift-wind-tw canvas { display:block; width:100%; height:auto }
+    #lift-wind-tw .room { aspect-ratio: .925; max-height:516px; object-fit:contain; }
+    #lift-wind-tw .plan {aspect-ratio:1.04; max-width:238px; margin-inline:auto;}
+    #lift-wind-tw .legend {display:flex; gap:8px; align-items:center; justify-content:center; padding-top:6px}
+    #lift-wind-tw .gradient {width:min(124px,34%);height:8px;border-radius:4px}
+    #lift-wind-tw .map-box { text-align:center }
+    #lift-wind-tw .cap {font-weight:500; margin-bottom:4px}
+    #lift-wind-tw .dose {margin-top:12px}
+    #lift-wind-tw .dose-row {display:grid; grid-template-columns:4.1em minmax(5px,1fr) 4.4em; align-items:center; gap:6px; margin-top:5px}
+    #lift-wind-tw .dose-name {white-space:nowrap}
+    #lift-wind-tw .scale {background:var(--muted); height:7px; border-radius:3px;position:relative}
+    #lift-wind-tw .scale::after {content:"";position:absolute;inset-block:-2px;left:18.181818%;width:1px;background:color-mix(in srgb,var(--foreground) 48%,transparent)}
+    #lift-wind-tw .mark {height:100%;border-radius:3px;background:var(--viz-series-1)}
+    #lift-wind-tw .best {color:var(--teal);font-weight:500}
+    #lift-wind-tw .motion {display:grid; gap:10px; grid-template-columns:auto 1fr; align-items:center; margin-block:8px 12px}
+    #lift-wind-tw .timer {min-width:0}
+    #lift-wind-tw .clock {display:flex;align-items:center;justify-content:space-between;gap:4px;}
+    #lift-wind-tw .selects {display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px;}
+    #lift-wind-tw .selects>div {min-width:0}
+    #lift-wind-tw .play-state[hidden]{display:none}
+    #lift-wind-tw .readout {display:flex; align-items:baseline;gap:3px 12px; flex-wrap:wrap; padding-right:62px;}
+    #lift-wind-tw .minima {margin-top:10px; font-weight:500; text-wrap:balance;}
+    #lift-wind-tw .dose-row > :last-child {text-align:right; white-space:nowrap}
+    #lift-wind-tw .result {display:inline-block}
+    @container (max-width:560px) {
+      #lift-wind-tw .stage{display:flex;flex-direction:column;gap:16px;}
+      #lift-wind-tw .main{width:min(100%,380px)}
+      #lift-wind-tw .aside{display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);gap:12px;align-items:center;width:100%;}
+      #lift-wind-tw .dose{margin:0}
+      #lift-wind-tw .dose-row{grid-template-columns:3.8em minmax(2px,1fr) 4.15em;gap:4px;}
+      #lift-wind-tw .selects{grid-template-columns:1fr 1fr; gap:8px}
+      #lift-wind-tw .selects>div:last-child{grid-column:1/-1}
+      #lift-wind-tw .cap {font-size:var(--font-size-small)}
+      #lift-wind-tw .readout{padding-right:0}
+    }
+    @container (max-width:375px){
+      #lift-wind-tw .aside{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:9px}
+      #lift-wind-tw .dose-row{margin-top:3px}
+      #lift-wind-tw .clock{flex-wrap:wrap}
+      #lift-wind-tw .readout{display:block}
+    }
+  </style>
+  <div class="readout"><h3>電梯裡，站哪裡最不臭？</h3><span class="text-small text-muted">點選乘客切換氣味來源</span></div>
+  <div class="stage">
+    <div class="main">
+      <canvas width="800" height="866" class="room cursor-interaction" role="img" aria-label="電梯立體剖視圖，橘色衣服為氣味來源，可點選乘客"></canvas>
+      <div class="legend text-small"><span>氣味淡</span><span class="gradient"></span><span>濃</span></div>
+    </div>
+    <div class="aside">
+      <div class="map-box">
+        <div class="cap">鼻子高度的濃度</div>
+        <canvas width="470" height="452" class="plan cursor-interaction" role="img" aria-label="離地 1.6 公尺的氣味濃度俯視圖，下方為電梯門"></canvas>
+      </div>
+      <section class="dose">
+        <div class="cap">30 秒累積暴露量</div>
+        <div class="text-small text-muted">全廂鼻高平均 100%</div>
+        <div class="rows text-small tabular-nums"></div>
+        <div class="minima best" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+  <div class="motion">
+    <button class="btn btn-primary" type="button" id="lw-play"><span class="play-state">暫停</span></button>
+    <div class="timer">
+      <label class="clock text-small tabular-nums" for="lw-time"><span id="lw-t">0.0 秒</span><span class="text-muted">2 倍速　/　30 秒</span></label>
+      <input class="form-range" type="range" min="0" max="30" step="0.05" value="0" id="lw-time">
+    </div>
+  </div>
+  <div class="selects">
+    <div><label class="form-label text-small" for="lw-src">誰放的屁？</label><select id="lw-src" class="form-select">
+      <option>A　後左</option><option>B　後中</option><option>C　後右</option>
+      <option>D　前左</option><option>E　前中</option><option selected>F　前右</option>
+    </select></div>
+    <div><label class="form-label text-small" for="lw-vent">通風方式</label><select id="lw-vent" class="form-select">
+      <option>頂部抽風</option><option>關閉風扇</option><option>從前往後吹</option><option>從後往前吹</option><option>從左往右吹</option><option>從右往左吹</option>
+    </select></div>
+    <div><label class="form-label text-small" for="lw-fab">等量釋放時間</label><select id="lw-fab" class="form-select">
+      <option>0.5 秒</option><option>1 秒</option><option>2 秒</option><option>4 秒</option>
+    </select></div>
+  </div>
+</div>
+<script>
+(()=>{
+'use strict';
+// Save each scene separately. Browsers that disable file storage still run in memory.
+const sceneLocal = (() => {
+  const key = 'air-sim.v1.' + 'elevator';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key)) } catch {}
+  return {
+    get widgetState() { return saved },
+    async setWidgetState(next) {
+      saved = next;
+      try { localStorage.setItem(key, JSON.stringify(next)) } catch {}
+    }
+  }
+})();
+
+/* Passive tracer, SI units. 10 cm cubes, one ghost layer with zero couplings.
+   Boundary velocities, diffusivity, and the warm plumes are scenario inputs.
+   They do not represent measurements of a specific lift or fabric. */
+const solveLift = (() => {
+  const X=22, Z=X*20, N=Z*26, stride=[1,-1,X,-X,Z,-Z];
+  const vec=()=>new Float32Array(N), open=new Uint8Array(N);
+  const people=Array.from({length:6}, (_,j)=>[.36+.64*(j%3),j<3?.51:1.29]);
+  const cells=[], layer=[], mouths=people.map(()=>[]), puffs=people.map(()=>[]);
+  const warm=vec(), cache=[];
+  for(let k=0;k<24;k++) for(let j=0;j<18;j++) for(let i=0;i<20;i++){
+    const a=1+i+(j+1)*X+(k+1)*Z;
+    const x=.05+.1*i, y=.05+.1*j, z=.05+.1*k;
+    let solid=false, up=0;
+    for(const [cx,cy] of people){
+      const dx=Math.abs(x-cx), dy=y-cy;
+      const u=z<.8?(dx-.09)/.078:dx/(z<1.45?.217:.117);
+      const v=dy/(z<.8?.10:z<1.45?.138:.115);
+      if(z<1.76 && u*u+v*v<1){solid=true;break;}
+      up+=Math.exp(-(dx*dx+dy*dy)/.067);
+    }
+    if(solid) continue;
+    cells.push(a); open[a]=1;
+    warm[a]=.185*up*Math.min(1,z/.75,Math.max(0,(2.4-z)/.63));
+    if(k===15 || k===16) layer.push(a);
+    people.forEach(([cx,cy],m)=>{
+      const rx=(x-cx)**2, ry=y-cy;
+      if((k===15 || k===16) && rx+(ry-.185)**2<.035)
+        mouths[m].push([a,Math.exp(-(rx+(ry-.185)**2)/.009)]);
+      const rr=rx+(ry+.19)**2+(z-.91)**2;
+      if(rr<.02700001) puffs[m].push([a,Math.exp(-rr/.006)]);
+    });
+  }
+  for(const pts of mouths.concat(puffs)){
+    const s=pts.reduce((n,p)=>n+p[1],0);
+    for(const pt of pts) pt[1]/=s;
+  }
+
+  function field(mode){
+    // Face speeds are positive out of a cell. Impose equal fresh and return flows.
+    const q=stride.map(vec), div=vec(), sink=vec(), degree=vec(), p=new Float64Array(N);
+    const air=mode===1?0:.08;
+    for(const a of cells){
+      const i=a%X-1, j=Math.floor(a/X)%20-1, k=Math.floor(a/Z)-1;
+      let b=0;
+      if(mode===0){
+        if(j===17 && i>=3 && i<17 && k<2) b=-air/.28;
+        if(k===23 && i>=7 && i<13 && j>=6 && j<12) b=air/.36;
+      }else if(mode>=2 && k>=13 && k<17){
+        const alongY=mode<4;
+        const r=alongY?j:i, end=alongY?17:19, side=alongY?i-6:j-5;
+        if(side>=0 && side<8){
+          const s=mode===2||mode===5?-1:1;
+          b=r===0?-s*air/.32:r===end?s*air/.32:0;
+          // Direct the supply jet away from its grille, with a decaying core.
+          if(r<end) q[alongY?2:0][a]=s*air/.32*Math.exp(-(s===1?r+.5:end-r-.5)/5);
+        }
+      }
+      q[4][a]=(warm[a]+warm[a+Z])*.5;
+      div[a]=b; sink[a]=Math.max(0,b);
+    }
+    for(const a of cells) for(let d=0;d<6;d+=2){
+      const n=a+stride[d];
+      if(!open[n]) {q[d][a]=0;continue;}
+      degree[a]++; degree[n]++;
+      const v=q[d][a];
+      div[a]+=v; div[n]-=v;
+    }
+    // Project the prescribed flow onto the space of divergence-free flows.
+    // SOR for the Neumann graph Laplacian, with zero flux through each body.
+    const ids=Int32Array.from(cells);
+    for(let it=0;it<240;it++){
+      let err=0;
+      for(let l=0;l<ids.length;l++){
+        const a=ids[l];
+        const dp=(p[a-1]+p[a+1]+p[a-X]+p[a+X]+p[a-Z]+p[a+Z]-div[a])/degree[a]-p[a];
+        p[a]+=1.78*dp;
+        err=Math.max(err,Math.abs(dp));
+      }
+      if(err<1e-9) break;
+    }
+    // First-order conservative upwind flux and symmetric turbulent mixing.
+    const loss=vec(), mix=.005/.1;
+    let maxLoss=0;
+    for(const a of cells){
+      for(let d=0;d<6;d+=2){
+        const n=a+stride[d];
+        if(!open[n]) continue;
+        const v=q[d][a]+p[a]-p[n];
+        const forward=mix+Math.max(0,v), reverse=mix+Math.max(0,-v);
+        q[d][a]=reverse; q[d+1][n]=forward;
+        loss[a]+=forward; loss[n]+=reverse;
+      }
+      loss[a]+=sink[a];
+      maxLoss=Math.max(maxLoss,loss[a]);
+    }
+    // Keep all weights nonnegative and align steps to 0.25 s output frames.
+    const sub=Math.ceil(.25*maxLoss/(.1*.94)), scale=.25/(sub*.1);
+    for(const a of cells){
+      for(const v of q) v[a]*=scale;
+      loss[a]=1-loss[a]*scale;
+    }
+    return {q,stay:loss,sub};
+  }
+
+  return function solveLift(source=1,vent=0,fabric=0){
+    const {q,stay,sub}=cache[vent] || (cache[vent]=field(vent));
+    const [xp,xm,yp,ym,zp,zm]=q;
+    const steps=[2,4,8,16][fabric]*sub, release=8640/steps;
+    let c=vec(), out=vec(), prev=Array(7).fill(0);
+    const frames=[new Float32Array(8640)], mean=[0], doses=[Array(6).fill(0)];
+    for(let f=1;f<=120;f++){
+      for(let t=0;t<sub;t++){
+        for(let a=Z+X+1;a<N-Z-X-1;a++){
+          out[a]=stay[a]*c[a]+xp[a]*c[a+1]+xm[a]*c[a-1]
+             +yp[a]*c[a+X]+ym[a]*c[a-X]+zp[a]*c[a+Z]+zm[a]*c[a-Z];
+        }
+        if((f-1)*sub+t<steps){
+          for(const [a,w] of puffs[source]) out[a]+=release*w;
+        }
+        const tmp=out;out=c;c=tmp;
+      }
+      const frame=new Float32Array(8640);
+      let n=0;
+      for(let k=1;k<=24;k++) for(let j=1;j<=18;j++){
+        const b=k*Z+j*X+1;
+        for(let i=0;i<20;i++) frame[n++]=c[b+i];
+      }
+      frames.push(frame);
+      const now=mouths.map(pts=>pts.reduce((s,pt)=>s+c[pt[0]]*pt[1],0));
+      now.push(layer.reduce((s,a)=>s+c[a],0)/layer.length);
+      doses.push(doses[f-1].map((val,m)=>val+.125*(now[m]+prev[m])));
+      mean.push(mean[f-1]+.125*(now[6]+prev[6]));
+      prev=now;
+    }
+    return {frames,doses,mean};
+  };
+})();
+const host=document.getElementById('lift-wind-tw'), find=s=>host.querySelector(s);
+const room=find('.room'), plan=find('.plan'), src=find('#lw-src'), vent=find('#lw-vent'), fab=find('#lw-fab'), slider=find('#lw-time'), toggle=find('#lw-play');
+const people=Array.from({length:6},(_,i)=>[.36+.64*(i%3),i<3?.51:1.29]);
+const ids='ABCDEF', places=['後左','後中','後右','前左','前中','前右'];
+const pi=Math.PI, tau=pi*2, {sin,cos,sqrt,abs,min,max,floor,exp,pow,round}=Math;
+function clamp(x,l=0,h=1){return min(h,max(l,x))}
+function blend(a,b,t){return [a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t,a[2]*(1-t)+b[2]*t]}
+function scale(a,k){return a.map(x=>x*k)}
+function ink(v,a=1){return 'rgba('+v.map(x=>clamp(round(x),0,255)).join(',')+','+a+')'}
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const swatch=document.createElement('span');swatch.style.display='none';host.appendChild(swatch);
+const paint=canvas(1,1).getContext('2d',{willReadFrequently:true});
+function rgb(key){
+  swatch.style.color='var(--'+key+')';
+  paint.fillStyle=getComputedStyle(swatch).color;paint.fillRect(0,0,1,1);
+  return Array.from(paint.getImageData(0,0,1,1).data.slice(0,3))
+}
+let back,fore,dark,light,blue,orange,teal,violet,warm,skin,hair,denim,steel,contrast,hot,heat,lut;
+function palette(){
+  back=rgb('background');fore=rgb('foreground');
+  contrast=back[1]>fore[1];
+  dark=contrast?fore:back;light=contrast?back:fore;
+  blue=rgb('viz-series-1');orange=rgb('viz-series-2');teal=rgb('viz-series-6');violet=rgb('viz-series-5');
+  warm=blend(orange,rgb('red'),.34);skin=blend(orange,light,.57);
+  hair=blend(dark,blue,.105);denim=blend(dark,blue,.36);steel=blend(blue,light,.51);
+  hot=[blend(back,blue,.09),blend(rgb('yellow'),light,.46),rgb('yellow'),orange,rgb('red'),blend(rgb('red'),dark,.35)];
+  heat=t=>blend(hot[min(4,floor(t*5))],hot[min(5,1+floor(t*5))],t*5-min(4,floor(t*5)));
+  lut=Array.from({length:4097},(_,i)=>heat(min(1,Math.log1p(i/64)/Math.log(65))));
+  find('.gradient').style.background='linear-gradient(to right,'+hot.map(c=>ink(c)).join(',')+')';
+}
+let source=5,mode=0,fabric=0,model,elapsed=0,playing=true;
+const w=800,h=866,zoom=231,ang=.435,el=.62,ca=cos(ang),sa=sin(ang),ce=cos(el),se=sin(el);
+function screen(x,y,z){
+  x-=1;y-=.9;z-=1.2;
+  return [w/2+zoom*(ca*x+sa*y),400+zoom*(se*(ca*y-sa*x)-ce*z),ce*(ca*y-sa*x)+se*z]
+}
+const scene=canvas(w,h), ctx=scene.getContext('2d'), context=room.getContext('2d'), map=plan.getContext('2d');
+const depth=new Float32Array(w*h), pick=new Uint8Array(w*h);
+let pixels,owner=0;
+function triangle(a,b,c){
+ const dx1=b[0]-a[0], dx2=c[0]-a[0], dy1=b[1]-a[1],dy2=c[1]-a[1], d=dx1*dy2-dx2*dy1;
+ if(abs(d)<.0001)return;
+ const x0=max(0,Math.ceil(min(a[0],b[0],c[0]))),x1=min(w-1,floor(max(a[0],b[0],c[0]))),
+ y0=max(0,Math.ceil(min(a[1],b[1],c[1]))),y1=min(h-1,floor(max(a[1],b[1],c[1])));
+ for(let y=y0;y<=y1;y++) {
+   const py=y-a[1];
+   for(let x=x0;x<=x1;x++){
+     const px=x-a[0],m=(px*dy2-py*dx2)/d,n=(py*dx1-px*dy1)/d,l=1-m-n;
+     if(l<-.00001||m<-.00001||n<-.00001)continue;
+     const z=l*a[2]+m*b[2]+n*c[2],ix=y*w+x;
+     if(depth[ix]>=z)continue;
+     depth[ix]=z; pick[ix]=owner;
+     const j=ix*4;
+     pixels[j]=l*a[3]+m*b[3]+n*c[3];pixels[j+1]=l*a[4]+m*b[4]+n*c[4];pixels[j+2]=l*a[5]+m*b[5]+n*c[5];pixels[j+3]=255;
+   }
+ }
+}
+function mesh(n,m,point,color,gloss=.15){
+ let prev=[];
+ for(let j=0;j<=m;j++){
+   const row=[];
+   for(let i=0;i<=n;i++){
+     const u=i/n,v=j/m,p=point(u,v),a=point(u+.0001,clamp(v,.0005,.9995)),b=point(u-.0001,clamp(v,.0005,.9995)),c=point(u,v+.0001),d=point(u,v-.0001);
+     const ax=a[0]-b[0],ay=a[1]-b[1],az=a[2]-b[2],bx=c[0]-d[0],by=c[1]-d[1],bz=c[2]-d[2];
+     let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+     const r=sqrt(nx*nx+ny*ny+nz*nz)||1;
+     nx/=r;ny/=r;nz/=r;
+     const dot=-.58*nx+.25*ny+.773*nz;
+     const edge=pow(1-clamp(abs(-sa*ce*nx+ca*ce*ny+se*nz)),3);
+     const key=.64+.43*dot+.13*max(0,nx*.84-ny*.34+nz*.42);
+     const spec=gloss*pow(clamp(-.5*nx+.53*ny+.685*nz),16);
+     const base=typeof color==='function'?color(u,v):color;
+     const col=blend(scale(base,key),light,clamp(spec+edge*.22+.04));
+     row.push(screen(...p).concat(col));
+     if(i&&j){triangle(prev[i-1],prev[i],row[i]);triangle(prev[i-1],row[i],row[i-1])}
+   }
+   prev=row
+ }
+}
+function ball(x,y,z,rx,ry,rz,col,tilt=0,roll=0,gloss=.14,n=19){
+ const ct=cos(tilt),st=sin(tilt),cr=cos(roll),sr=sin(roll);
+ mesh(n,Math.ceil(n*.66),(u,v)=>{
+  const a=tau*u,b=pi*(v-.5),dx=rx*cos(a)*cos(b),dy=ry*sin(a)*cos(b),dz=rz*sin(b),vz=dy*st+dz*ct;
+  return [x+dx*cr+vz*sr,y+dy*ct-dz*st,z+vz*cr-dx*sr]
+ },col,gloss)
+}
+function loft(x,y,rows,col,n=24){
+ mesh(n,rows.length-1,(u,v)=>{
+  const a=u*tau,f=v*(rows.length-1),i=clamp(floor(f),0,rows.length-2);
+  const at=j=>(rows[i][j]||0)*(1-f+i)+(rows[i+1][j]||0)*(f-i);
+  return [x+at(1)*cos(a)+at(3),y+at(2)*sin(a)+at(4),at(0)]
+ },col,.08)
+}
+function tube(a,b,r,col){
+ const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz),d=Math.hypot(dx,dy);
+ const ux=d?dy/d:1,uy=d?-dx/d:0,vx=-dz*uy/l,vy=dz*ux/l,vz=(dx*uy-dy*ux)/l;
+ mesh(10,1,(u,v)=>{
+  const f=r*cos(u*tau),g=r*sin(u*tau);
+  return [a[0]+v*dx+ux*f+vx*g,a[1]+v*dy+uy*f+vy*g,a[2]+v*dz+vz*g]
+ },col,.2)
+}
+function person(x,y,i){
+ owner=i+1;
+ const clothes=[blend(blue,violet,.25),blend(teal,light,.22),denim,blend(blue,light,.46),blend(violet,light,.38),blue],
+ coat=i===source?warm:clothes[i],pants=[denim,hair,blend(steel,denim,.5),denim,blend(dark,blue,.17),denim][i];
+ const face=[skin,blend(skin,orange,.2),blend(skin,light,.12),blend(skin,denim,.25),skin,blend(skin,orange,.12)][i];
+ const locks=[hair,blend(hair,warm,.15),blend(steel,hair,.59),hair,blend(hair,orange,.3),hair][i];
+ const sh=blend(coat,dark,.24),trim=blend(light,steel,.2),fem=i===1||i===4;
+ const foot=i===3||i===1?hair:blend(light,blue,.09);
+ for(const sign of [-1,1]){
+   const ex=x+sign*.102,ey=y+(i%2?sign:-sign)*.02;
+   ball(ex,ey+.046,.044,.079,.145,.042,trim,-.015,0,.04,15);
+   ball(ex,ey+.041,.075,.077,.134,.063,foot,-.16,0,.1,16);
+   loft(ex,ey,[[.097,.033,.038],[.12,.064,.069],[.15,.067,.072],[.43,.078,.083,0,.014],[.53,.083,.095,0,.01],[.85,.101,.113,-sign*.019],[.93,.06,.084,-sign*.018]],pants,16);
+ }
+ ball(x,y,.864,.189,.129,.145,pants);
+ loft(x,y,[[.836,.105,.085],[.848,.186,.142],[.89,.192,.14],[1.09,.166,.12],[1.286,.194,.134],[1.343,.197,.127],[1.387,.155,.111],[1.405,.074,.068]],coat);
+ if(i===0||i===5||i===2){
+   tube([x,y+.139,.886],[x,y+.128,1.333],.006,sh);
+   for(let a=0;a<3;a++)ball(x+.011,y+.132,1.215-.116*a,.009,.01,.01,trim,0,0,.1,7);
+ }
+ if(i===2||i===0)for(const sign of [-1,1]){
+   tube([x+sign*.13,y+.11,1.32],[x+sign*.064,y+.146,1.18],.02,sh);
+   ball(x+sign*.065,y+.092,1.381,.068,.037,.044,trim,0,-sign*.4,.05,10)
+ }
+ if(i===4||i===1){
+   tube([x-.128,y+.095,1.389],[x+.137,y+.154,.986],.016,locks);
+   ball(x+.15,y+.146,.944,.13,.064,.105,locks,0,-.25,.2);
+   ball(x+.14,y+.194,.97,.108,.036,.066,blend(locks,orange,.22),0,-.25,.13);
+   ball(x+.14,y+.228,.949,.021,.007,.015,orange)
+ }
+ for(const s of [-1,1]){
+   const hold=(i===0&&s===-1)||(i===4&&s===1),ax=x+s*(fem?.185:.20);
+   const forehand=hold?[x+s*.087,y+.25,1.107]:[ax+s*.031,y+.055,.825];
+   const joint=[ax+s*.04,y+.009,1.094];
+   ball(ax+s*.014,y,1.222,.077,.088,.175,coat,-.07,-s*.17,.12,16);
+   tube(joint,forehand,.056,coat);
+   ball(...joint,.062,.062,.063,coat,0,0,.05,14);
+   ball(...forehand,.058,.054,.079,face,hold?1.17:.15,0,.1,13);
+   if(hold&&i===0){
+     ball(forehand[0]+.024,y+.263,1.169,.051,.018,.086,hair,-.36,0,.2);
+     ball(forehand[0]+.026,y+.29,1.204,.009,.008,.009,steel)
+   }
+   if(i===5&&s===1){
+     const bx=ax+s*.06;
+     for(const n of [-1,1])tube([bx,y+.05,.82],[bx,y+.05+.086*n,.697],.012,hair);
+     loft(bx,y+.05,[[.394,.02,.145],[.415,.072,.203],[.691,.072,.204],[.717,.048,.163]],blend(hair,orange,.15),18);
+     ball(bx,y+.25,.601,.02,.009,.019,orange)
+   }
+ }
+ ball(x,y,1.441,.081,.081,.118,face);
+ ball(x,y,1.396,.118,.091,.037,sh);
+ // Rounded heads, ears, eyes, nose and hair.
+ ball(x,y+.012,1.61,.151,.151,.185,face,0,0,.099,27);
+ for(const s of [-1,1]){
+   ball(x+s*.145,y+.029,1.602,.025,.023,.04,face,0,0,.1,10);
+   ball(x+s*.053,y+.155,1.619,.011,.01,.018,hair,0,0,.28,10);
+   ball(x+s*.055,y+.15,1.655,.026,.009,.0075,locks,0,0,.03,10);
+   if(i===2||i===3){
+     const rim=a=>[x+s*.058+.046*cos(a),y+.164,1.621+.042*sin(a)];
+     for(let j=0;j<12;j++)tube(rim(j*tau/12),rim((j+1)*tau/12),.005,hair);
+     tube([x+s*.104,y+.164,1.623],[x+s*.147,y+.042,1.633],.005,hair)
+   }
+ }
+ if(i===2||i===3)tube([x-.015,y+.166,1.627],[x+.015,y+.166,1.627],.006,hair);
+ ball(x,y+.164,1.586,.018,.019,.022,blend(face,orange,.16),0,0,.06,12);
+ ball(x,y+.15,1.548,.021,.007,.005,blend(face,warm,.63),0,0,.05,8);
+ mesh(30,14,(u,v)=>{
+   const a=tau*u,q=pi/2-(1-v)*(1.59-.51*sin(a)+.05*cos(3*a));
+   return [x+.166*cos(q)*cos(a),y+.17*cos(q)*sin(a),1.628+.193*sin(q)]
+ },locks,.14);
+ if(i===1){
+   ball(x,y-.102,1.808,.094,.093,.092,locks);
+   ball(x-.063,y+.113,1.742,.112,.056,.058,locks,-.2,.36);
+ }else if(i===4){
+   ball(x,y-.114,1.576,.17,.118,.229,locks);
+   for(const s of [-1,1])ball(x+s*.132,y+.027,1.61,.051,.095,.173,locks,0,-s*.12);
+ }else if(i===3){
+   for(let j=0;j<9;j++)ball(x+.109*cos(j*tau/9),y+.102*sin(j*tau/9),1.757,.067,.069,.061,locks,0,0,.08,12)
+ }else if(i===5){
+   ball(x,y-.012,1.758,.176,.172,.098,blend(coat,hair,.33));
+   ball(x,y+.127,1.737,.17,.145,.023,blend(coat,hair,.56),-.07)
+ }else{
+   ball(x-.037,y+.081,1.764,.135,.091,.073,locks,-.1,-.29);
+   ball(x+.092,y+.069,1.736,.063,.072,.062,locks,0,.35)
+ }
+ owner=0
+}
+function path(points,fill,stroke,width=1,close=true){
+ ctx.beginPath();
+ points.forEach((p,i)=>{const s=screen(...p);if(i)ctx.lineTo(s[0],s[1]);else ctx.moveTo(s[0],s[1])});
+ if(close)ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function line(a,b,col,width=1){path([a,b],null,col,width,false)}
+function flat(x,y,z,dx,dy,fill,stroke,lw=1){
+ path([[x,y,z],[x+dx,y,z],[x+dx,y+dy,z],[x,y+dy,z]],fill,stroke,lw)
+}
+function fade(a,b,stops){
+ const p=screen(...a),q=screen(...b);
+ const g=ctx.createLinearGradient(p[0],p[1],q[0],q[1]);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g
+}
+function wall(axis,u,v,z,t,fill,stroke,sz=1){
+ const f=(s,h)=>axis?[2,s,h]:[s,0,h];
+ path([f(u,z),f(v,z),f(v,t),f(u,t)],fill,stroke,sz)
+}
+function flatShadow(x,y,rx,ry,alpha){
+ const a=screen(x,y,.002);
+ ctx.save();ctx.translate(a[0],a[1]);ctx.scale(rx*zoom,ry*zoom*se);
+ const g=ctx.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,ink(dark,alpha));g.addColorStop(.55,ink(dark,.4*alpha));g.addColorStop(1,ink(dark,0));
+ ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+}
+function buildRoom(){
+ ctx.clearRect(0,0,w,h);ctx.lineJoin='round';ctx.lineCap='round';
+ const alloy=blend(denim,light,contrast?.61:.32),edge=blend(alloy,denim,.44),tile=blend(alloy,light,.26);
+ const trim=ink(blend(light,blue,.07)),seam=ink(denim,.49);
+ // Floor slab, recessed threshold and polished tiles.
+ for(const [a,b] of [[[0,0],[0,1.8]],[[0,1.8],[2,1.8]]]){
+   path([[...a,-.11],[...b,-.11],[...b,0],[...a,0]],fade([...a,0],[...b,0],[ink(denim),ink(edge),ink(denim)]),seam);
+ }
+ flat(0,0,0,2,1.8,fade([0,0,0],[.3,1.8,0],[ink(edge),ink(tile),ink(alloy),ink(tile)]),ink(light),2);
+ for(let i=1;i<5;i++)line([.4*i,0,0],[.4*i,1.8,0],ink(denim,.23),1.25);
+ for(let i=1;i<5;i++)line([0,.36*i,0],[2,.36*i,0],ink(denim,.23),1.25);
+ for(let a=0;a<2;a++){
+   const L=a?1.8:2,f=(t,z)=>a?[2,t,z]:[t,0,z];
+   wall(a,0,L,0,2.4,ink(alloy),seam,2.5);
+   for(let i=0;i<3;i++){
+     const u=L*i/3,v=u+L/3;
+     const colors=a?[.9,.74,.52,.7]:[.66,.34,.56,.68];
+     wall(a,u,v,.085,2.36,fade(f(u,1),f(v,1),colors.map(s=>ink(blend(light,alloy,s)))),ink(denim,.32),1.35);
+     line(f(u+.009,.085),f(u+.009,2.36),ink(light,.52),1);
+   }
+   wall(a,0,L,0,.084,ink(edge));
+   wall(a,0,L,2.31,2.4,ink(edge));wall(a,.045,L-.045,2.329,2.362,trim);
+   line(f(0,2.401),f(L,2.401),ink(steel),3);
+   for(const z of [1.022]){
+     line(f(.025,z-.041),f(L-.025,z-.041),ink(denim,.24),12);
+     line(f(.025,z),f(L-.025,z),ink(edge),12);line(f(.025,z+.012),f(L-.025,z+.012),trim,5)
+   }
+   line(f(a?L:0,0),f(a?L:0,2.4),ink(edge),7);
+   line(f(a?L:0,0),f(a?L:0,2.4),ink(light,.66),1.2)
+ }
+ // Lift indicator and two columns of buttons on the right-hand jamb.
+ wall(1,1.395,1.709,.76,2.032,ink(edge),trim,1.7);
+ wall(1,1.42,1.684,1.69,2.0,ink(hair));
+ const shift=screen(2,1.544,1.837);
+ ctx.save();ctx.translate(shift[0],shift[1]);ctx.transform(sa,se*ca,0,ce,0,0);
+ ctx.font='600 33px ui-monospace,monospace';ctx.textAlign='center';ctx.fillStyle=ink(blend(teal,light,.63));ctx.fillText('↑8',0,12);ctx.restore();
+ for(let j=0;j<6;j++)for(let i=0;i<2;i++){
+   const p=screen(2,1.492+.119*i,1.525-j*.102);
+   ctx.beginPath();ctx.ellipse(p[0],p[1],4.5,7,-.37,0,tau);ctx.fillStyle=ink(i&&j===2?orange:light);ctx.fill();ctx.strokeStyle=seam;ctx.stroke()
+ }
+ flat(.295,1.743,.006,1.41,.067,ink(edge),seam);
+ for(const y of [1.751,1.784,1.803])line([.3,y,.01],[1.7,y,.01],trim,1.6);
+ // Vent grilles at the ceiling or across the two side walls.
+ if(mode===0){
+   flat(.7,.6,2.4,.6,.6,ink(steel,.33),ink(edge,.78),2);
+   for(let i=0;i<9;i++)line([.735,.641+.065*i,2.4],[1.265,.641+.065*i,2.4],ink(edge,.75),3);
+   for(let i=0;i<3;i++){
+     const x=.87+i*.13;
+     const col=ink(blend(teal,denim,.53));
+     line([x,.9,2.44],[x,.9,2.626],col,3.8);
+     for(const s of [-1,1])line([x,.9,2.626],[x+s*.035,.9,2.57],col,3.8)
+   }
+ }else if(mode>1){
+   const a=mode>3,u=a?.5:.6;
+   wall(a,u,u+.8,1.3,1.7,ink(denim),ink(light),2);
+   for(let n=0;n<8;n++)wall(a,u+.035,u+.765,1.34+n*.043,1.353+n*.043,ink(steel))
+ }
+ for(const [x,y] of people){
+   flatShadow(x,y,.53,.47,.49);
+   for(const side of [-1,1])flatShadow(x+.1*side,y+.054,.14,.22,.81)
+ }
+ // Visible faces are cut away along these two upper lintels.
+ ctx.setLineDash([8,7]);
+ for(const p of [[0,0,2.4],[2,1.8,2.4],[0,1.8,0]])line([0,1.8,2.4],p,ink(edge,.46),1.65);
+ ctx.setLineDash([]);
+ const img=ctx.getImageData(0,0,w,h);
+ pixels=img.data;depth.fill(-9);pick.fill(0);
+ people.forEach(([x,y],i)=>person(x,y,i));
+ ctx.putImageData(img,0,0);
+ const p=screen(1,2.03,-.054);
+ ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(-Math.atan2(se*sa,ca));
+ ctx.fillStyle=ink(fore);ctx.textAlign='center';ctx.font='500 29px system-ui';ctx.fillText('電 梯 門',0,6);
+ for(let j of [-1,1]){
+   ctx.strokeStyle=ink(fore,.5);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(j*64,0);ctx.lineTo(j*146,0);ctx.stroke()
+ }
+ ctx.restore()
+}
+// Integrate an orthographic ray through the trilinearly interpolated scalar grid.
+// Use a muted overlay behind solid geometry so a hidden release remains visible.
+const rw=288,rh=312, smoke=canvas(rw,rh), sc=smoke.getContext('2d');
+const aerosol=sc.createImageData(rw,rh), density=new Float32Array(8640);
+const counts=new Int32Array(rw*rh+1), res=1.65e6, idx=new Uint16Array(res), weights=new Uint8Array(res*4);
+function buildRays(){
+ let pos=0;
+ const step=.083;
+ for(let v=0;v<rh;v++)for(let u=0;u<rw;u++){
+   const px=(u+.5)*w/rw,py=(v+.5)*h/rh,sx=(px-w/2)/zoom,sy=(py-400)/zoom;
+   const d0=depth[floor(px)+floor(py)*w];
+   for(let d=-1.83;d<1.84;d+=step){
+     const dy=sy*se+d*ce, x=1+ca*sx-sa*dy,y=.9+sa*sx+ca*dy,z=1.2-ce*sy+se*d;
+     if(x<=0||x>=2||y<=0||y>=1.8||z<=0||z>=2.4)continue;
+     const a=clamp(x*10-.5,0,18.99999),b=clamp(y*10-.5,0,16.99999),c=clamp(z*10-.5,0,22.99999);
+     idx[pos]=floor(a)+20*floor(b)+360*floor(c);
+     const n=pos*4;
+     weights[n]=round((a-floor(a))*255);weights[n+1]=round((b-floor(b))*255);
+     weights[n+2]=round((c-floor(c))*255);weights[n+3]=d<d0?1:0;pos++;
+   }
+   counts[u+v*rw+1]=pos
+ }
+}
+function volume(){
+ const out=aerosol.data,D=density;
+ for(let j=0;j<rw*rh;j++){
+   let peak=0,sum=0,front=0;
+   const end=counts[j+1];
+   for(let k=counts[j];k<end;k++){
+     const p=idx[k],q=p+360,a=k*4,fx=weights[a]/255,fy=weights[a+1]/255,fz=weights[a+2]/255;
+     const v0=(D[p]*(1-fx)+D[p+1]*fx)*(1-fy)+(D[p+20]*(1-fx)+D[p+21]*fx)*fy;
+     const v1=(D[q]*(1-fx)+D[q+1]*fx)*(1-fy)+(D[q+20]*(1-fx)+D[q+21]*fx)*fy;
+     const val=v0*(1-fz)+v1*fz;
+     sum+=val;peak=max(peak,val);
+     if(!weights[a+3])front+=val
+   }
+   const m=j*4;
+   if(peak<.034){out[m+3]=0;continue}
+   const col=lut[min(4096,round(peak*64))];
+   const alpha=(1-exp(-.29*sqrt(sum)*sqrt(min(1,peak*.48))))*(.44+.47*front/sum);
+   out[m]=col[0];out[m+1]=col[1];out[m+2]=col[2];out[m+3]=255*alpha
+ }
+ sc.putImageData(aerosol,0,0);
+ context.drawImage(smoke,0,0,w,h)
+}
+const horizontal=canvas(200,180), topCtx=horizontal.getContext('2d'), slice=topCtx.createImageData(200,180);
+const plane=new Float32Array(360);
+function disc(g,x,y,r,fill,edge,width=2){
+ g.beginPath();g.arc(x,y,r,0,tau);
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(edge){g.strokeStyle=edge;g.lineWidth=width;g.stroke()}
+}
+function badge(g,x,y,i,r){
+ const on=i===source;
+ disc(g,x,y,r,on?ink(warm):ink(denim),ink(light,.92),2);
+ g.fillStyle=on?ink(dark):ink(light);
+ g.font='bold '+round(1.08*r)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(ids[i],x,y+1)
+}
+function arrow(g,x,y,dx,dy,len,col){
+ const r=7;
+ g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));
+ g.strokeStyle=col; g.lineWidth=4.5;g.lineCap='round';g.lineJoin='round';
+ g.beginPath();g.moveTo(-len*.5,0);g.lineTo(len*.5,0);
+ g.moveTo(len*.5-r,-r);g.lineTo(len*.5,0);g.lineTo(len*.5-r,r);g.stroke();g.restore()
+}
+function drawPlan(){
+ for(let j=0;j<360;j++)plane[j]=.5*(density[j+5400]+density[j+5760]);
+ const data=slice.data;
+ for(let v=0;v<180;v++)for(let u=0;u<200;u++){
+   const x=clamp(u/10-.45,0,18.9999),y=clamp(v/10-.45,0,16.9999);
+   const a=floor(x),b=floor(y),p=a+b*20,fx=x-a,fy=y-b;
+   const value=(plane[p]*(1-fx)+plane[p+1]*fx)*(1-fy)+(plane[p+20]*(1-fx)+plane[p+21]*fx)*fy;
+   const c=lut[min(4096,round(value*64))],i=(u+v*200)*4;
+   data[i]=c[0];data[i+1]=c[1];data[i+2]=c[2];data[i+3]=255
+ }
+ topCtx.putImageData(slice,0,0);
+ map.clearRect(0,0,470,452);
+ map.drawImage(horizontal,15,9,440,396);
+ map.lineWidth=4;map.strokeStyle=ink(blend(fore,blue,.23),.58);map.strokeRect(15,9,440,396);
+ map.fillStyle=ink(fore);map.textBaseline='middle';map.textAlign='center';map.font='500 '+round(clamp(5070/max(100,plan.clientWidth),26,40))+'px system-ui';
+ map.fillText('電梯門',235,433);
+ map.fillStyle=ink(fore,.68);
+ map.fillRect(81,400,308,8);
+ const wind=ink(blend(denim,teal,.46));
+ if(mode===0){
+   for(const x of [169,235,301])arrow(map,x,377,0,-1,24,wind);
+   for(let j=0;j<6;j++)map.fillRect(193+16*j,186,4,40)
+ }else if(mode>=2){
+   for(const d of [-1,0,1]){
+     if(mode<4)arrow(map,235+d*104,207,0,mode===2?-1:1,49,wind);
+     else arrow(map,235,207+d*69,mode===4?1:-1,0,49,wind)
+   }
+ }
+ const r=clamp(4500/max(100,plan.clientWidth),23,36);
+ people.forEach(([x,y],i)=>{
+   const X=15+220*x,Y=9+220*y;
+   disc(map,X,Y+.185*220,6,ink(light),ink(denim),3.5);
+   badge(map,X,Y,i,r)
+ })
+}
+const labels=people.map(([x,y])=>screen(x,y,2.073));
+function drawLabels(){
+ const r=clamp(8800/max(190,room.clientWidth),20,29);
+ labels.forEach(([x,y],i)=>{
+   context.beginPath();context.moveTo(x,y+r);context.lineTo(x,y+36);context.strokeStyle=ink(denim,.75);context.lineWidth=2;context.stroke();
+   badge(context,x,y,i,r)
+ })
+}
+function draw(){
+ const sample=elapsed*4, a=floor(sample), diff=sample-a;
+ const f0=model.frames[a],f1=model.frames[min(120,a+1)];
+ for(let i=0;i<8640;i++)density[i]=f0[i]*(1-diff)+f1[i]*diff;
+ context.clearRect(0,0,w,h);context.drawImage(scene,0,0);
+ volume();drawLabels();drawPlan();
+ slider.value=String(elapsed);find('#lw-t').textContent=elapsed.toFixed(1)+' 秒';
+}
+function report(){
+ // Shared scale across all 144 cases. The vertical reference sits at 100%.
+ const values=model.doses[120].map(d=>100*d/model.mean[120]), largest=550;
+ const low=min(...values.filter((v,i)=>i!==source));
+ const winners=values.map((v,i)=>i!==source&&abs(v-low)<.001?i:-1).filter(i=>i>=0);
+ const target=find('.rows');target.replaceChildren();
+ function div(parent,name,t){
+   const el=document.createElement('div');el.className=name;
+   if(t!=null)el.textContent=t;parent.append(el);return el
+ }
+ values.forEach((v,i)=>{
+   const best=winners.includes(i),row=div(target,'dose-row'+(best?' best':''));
+   div(row,'dose-name',ids[i]+' '+(i===source?'來源':places[i]));
+   const bar=div(div(row,'scale'),'mark');
+   bar.style.width=v*100/largest+'%';
+   if(i===source)bar.style.background=ink(warm);
+   if(best)bar.style.background='var(--teal)';
+   div(row,'text-end',v<.1?'＜0.1%':(v<10?v.toFixed(1):round(v))+'%')
+ });
+ const result=winners.map(i=>ids[i]+' '+places[i]).join('、');
+ const best=find('.minima');
+ best.textContent='旁人中最低　';
+ div(best,'result',result);
+ room.setAttribute('aria-label',ids[source]+' 在'+places[source]+'放屁，'+vent.options[mode].text+'，其他乘客中 '+result+' 的暴露量最低。')
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=0,endAt=0,visible=true,ticket=0;
+function playUI(){
+ find('.play-state').textContent=playing?'暫停':elapsed>=30?'重播':'播放'
+}
+function requestTick(){
+ if(!ticket&&playing&&visible&&!document.hidden)ticket=requestAnimationFrame(tick)
+}
+function tick(now){
+ ticket=0;
+ if(!playing||!visible||document.hidden)return;
+ if(elapsed>=30){
+   if(!endAt)endAt=now;
+   if(now-endAt>2200){elapsed=0;endAt=0;last=now;draw()}
+ } else if(!last||now-last>=32){
+   if(last)elapsed=min(30,elapsed+min(130,now-last)*.002);
+   last=now;draw()
+ }
+ requestTick()
+}
+function save(){
+ sceneLocal.setWidgetState?.({
+   modelContent:{source:ids[source],position:places[source],ventilation:vent.options[mode].text,release:fab.options[fabric].text},
+   privateContent:{source,mode,fabric,playing,t:round(elapsed*20)/20}
+ })?.catch(()=>{})
+}
+window.addEventListener('scene:save',save);
+function refresh(newView){
+ model=solveLift(source,mode,fabric);
+ if(newView){buildRoom();buildRays()}
+ report();last=0;endAt=0;draw();playUI();requestTick()
+}
+function choose(){
+ const changed=source!==src.selectedIndex||mode!==vent.selectedIndex;
+ source=src.selectedIndex;mode=vent.selectedIndex;fabric=fab.selectedIndex;
+ if(playing)elapsed=.25;
+ refresh(changed);save()
+}
+function sync(state){
+ const s=state?.privateContent||{};
+ const opt=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;
+ source=src.selectedIndex=opt(s.source,6,5);mode=vent.selectedIndex=opt(s.mode,6,0);fabric=fab.selectedIndex=opt(s.fabric,4,0);
+ playing=typeof s.playing==='boolean'?s.playing:!reduced;
+ elapsed=Number.isFinite(s.t)?clamp(s.t,0,30):playing?.35:5;
+ refresh(true)
+}
+toggle.addEventListener('click',()=>{
+ playing=!playing;
+ if(playing&&elapsed>=30){elapsed=0;draw()}
+ playUI();last=0;endAt=0;requestTick();save()
+});
+slider.addEventListener('input',()=>{playing=false;elapsed=slider.valueAsNumber;playUI();draw()});
+slider.addEventListener('change',save);
+for(const c of [src,vent,fab])c.addEventListener('change',choose);
+function moveSource(i){
+ if(i<0||i>=6)return;
+ src.selectedIndex=i;choose()
+}
+plan.addEventListener('click',e=>{
+ const box=plan.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*470,y=(e.clientY-box.top)/box.height*452;
+ moveSource(people.findIndex(([u,v])=>Math.hypot(x-15-u*220,y-9-v*220)<70))
+});
+room.addEventListener('click',e=>{
+ const box=room.getBoundingClientRect(),s=min(box.width/w,box.height/h);
+ const x=(e.clientX-box.left-box.width/2)/s+w/2,y=(e.clientY-box.top-box.height/2)/s+h/2;
+ const i=labels.findIndex(([u,v])=>Math.hypot(x-u,y-v)<38);
+ if(i>=0)moveSource(i);
+ else if(x>=0&&x<w&&y>=0&&y<h&&pick[floor(x)+floor(y)*w])moveSource(pick[floor(x)+floor(y)*w]-1)
+});
+
+function recolor(){palette();buildRoom();draw()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recolor);
+new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+palette();sync(sceneLocal.widgetState);
+new ResizeObserver(()=>draw()).observe(room);
+new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;last=0;requestTick()}).observe(host);
+document.addEventListener('visibilitychange',()=>{last=0;requestTick()});
+})();
+</script>
+
+ <footer class="foot foot-lift text-small">
+  <div>橘色標記代表放屁的人。以全電梯鼻子高度的平均累積暴露量為 100%，比較其他五位乘客的站位。</div>
+  <p class="model-note">這是簡化的氣流模擬，非現場實測。電梯尺寸為 2 × 1.8 × 2.4 m，鼻高設為 1.6 m。通風量和釋放時間採假設值。</p>
+ </footer>
+</section>
+<section id="movie-panel" role="tabpanel" aria-labelledby="movie-choice" hidden>
+ <video controls playsinline preload="none" poster="preview.jpg" src="demo.mp4" aria-label="29 秒直式短片，含繁體中文字幕"></video>
+ <p>電梯與辦公室 · B 一人與六人比較 · 29 秒　<a href="demo.mp4" download="放屁模擬器.mp4">下載短片</a></p>
+</section>
+</main>
+<script id="scene-tabs">
+(() => {
+  const selector = '.nav[role="tablist"] [role="tab"]';
+  const disabled = ':disabled,[aria-disabled="true"]';
+  const selectTab = (selected) => {
+    const panelId = selected.getAttribute("aria-controls");
+    for (const tab of selected.closest('[role="tablist"]').querySelectorAll('[role="tab"]')) {
+      const active = tab === selected;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+      const id = tab.getAttribute("aria-controls");
+      const panel = id && document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden && selected.id) {
+          panel.setAttribute("aria-labelledby", selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) => {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === "click") {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'),
+    ).filter((candidate) => !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll('.nav[role="tablist"]')) {
+    const selected =
+      list.querySelector('[role="tab"][aria-selected="true"]') ??
+      list.querySelector('[role="tab"].active') ??
+      list.querySelector('[role="tab"]');
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener("click", interact);
+  document.addEventListener("keydown", interact);
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) return;
+    document.removeEventListener("click", interact);
+    document.removeEventListener("keydown", interact);
+  });
+})();
+</script>
+<script>
+(()=>{
+const tabNames=['office','lift','movie'];
+const video=document.querySelector('video');
+const locale=document.getElementById('locale');
+const alternate=locale.getAttribute('href')+(location.protocol==='file:'?'index.html':'');
+if(location.protocol==='file:')document.getElementById('copylink').hidden=true;
+function syncLanguageLink(){
+ const query=document.getElementById('office-gas-compare').dataset.scenario;
+ locale.href=alternate+(query?'?'+query:'')+'#'+selected()
+}
+document.getElementById('office-gas-compare').addEventListener('scenariochange',syncLanguageLink);
+locale.addEventListener('click',()=>window.dispatchEvent(new Event('scene:save')));
+function selected(){
+ const el=document.querySelector('[role="tab"][aria-selected="true"]');
+ return el.id.split('-')[0];
+}
+function readTab(){
+ const tab=location.hash.slice(1);
+ if(tabNames.includes(tab)&&selected()!==tab)document.getElementById(tab+'-choice').click()
+}
+const observer=new MutationObserver(()=>{
+ const name=selected();syncLanguageLink();
+ if(name!=='movie')video.pause();
+ if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+ document.getElementById('manual-url').hidden=true;
+});
+observer.observe(document.querySelector('[role=tablist]'),{attributes:true,subtree:true,attributeFilter:['aria-selected']});
+window.addEventListener('hashchange',readTab);readTab();syncLanguageLink();
+const button=document.querySelector('#copylink'),label=button.querySelector('span');
+let clear;
+button.addEventListener('click',async()=>{
+ const query=document.getElementById('office-gas-compare').dataset.scenario;
+ const params=selected()==='office'&&query?'?'+query:'';
+ const address=location.origin+location.pathname+params+'#'+selected();
+ const field=document.getElementById('manual-url');
+ try{await navigator.clipboard.writeText(address);label.textContent='已複製';field.hidden=true}
+ catch{field.hidden=false;field.value=address;field.focus();field.select();label.textContent='請複製網址'}
+ button.setAttribute('data-feedback','');clearTimeout(clear);
+ clear=setTimeout(()=>{button.removeAttribute('data-feedback');label.textContent='複製連結'},2100)
+})
+})();
+</script>
+</body>
+</html>
